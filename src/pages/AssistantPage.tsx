@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Send, Bot, User, Brain, ChevronRight, Info, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Send, Bot, User, Brain, ChevronRight, Info, Trash2, PanelRight, X, Plus } from "lucide-react";
 import { Button, cn } from "../components/ui";
 import { useApp } from "../context/AppContext";
 import type { ChatMessage } from "../data/types";
@@ -60,31 +60,120 @@ const greeting = (name: string): ChatMessage[] => [
   },
 ];
 
+interface Conversation {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  updatedAt: number;
+}
+
+const CHATS_STORAGE_KEY = "reknew.assistant.conversations.v1";
+
+function loadStoredConversations(): Conversation[] | null {
+  try {
+    const raw = localStorage.getItem(CHATS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const valid = parsed.filter(
+      (c): c is Conversation => !!c && typeof c.id === "string" && Array.isArray(c.messages)
+    );
+    return valid.length ? valid : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function AssistantPage() {
   const { admin } = useApp();
   const firstName = admin.name ? admin.name.split(" ")[0] : "";
-  const [messages, setMessages] = useState<ChatMessage[]>(() => greeting(admin.name));
+
+  const [conversations, setConversations] = useState<Conversation[]>(() => {
+    const stored = loadStoredConversations();
+    if (stored) return stored;
+    return [{ id: makeId(), title: "New conversation", messages: greeting(admin.name), updatedAt: Date.now() }];
+  });
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(true);
+  const [recalled, setRecalled] = useState<Memory[]>([]);
+
+  const active = conversations.find((c) => c.id === activeId) ?? conversations[0];
+  const messages = active?.messages ?? [];
+
+  // Persist chat history across reloads.
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(conversations));
+    } catch {
+      // storage unavailable (private mode / quota) — history just won't persist
+    }
+  }, [conversations]);
+
+  const memoryContext = useMemo(() => recalled.slice(0, 6).map((m) => ({
+    label: m.timestamp ? `Memory · ${m.timestamp.slice(0, 10)}` : "Memory · undated",
+    value: m.text,
+  })), [recalled]);
+
+  const sortedConversations = useMemo(
+    () => [...conversations].sort((a, b) => b.updatedAt - a.updatedAt),
+    [conversations]
+  );
 
   // True while only the initial greeting is present (empty state).
   const isEmptyState = messages.length <= 1;
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Keep the latest message in view (ChatGPT-style auto-scroll).
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages, isTyping]);
+
+  // Grow the composer with its content (1 row up to ~200px), like ChatGPT.
+  useEffect(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+  }, [input, isEmptyState]);
+
+  const patchConversation = (id: string, updater: (msgs: ChatMessage[]) => ChatMessage[]) => {
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id !== id) return c;
+        const next = updater(c.messages);
+        const firstUser = next.find((m) => m.role === "user");
+        return {
+          ...c,
+          messages: next,
+          title: firstUser ? firstUser.content.slice(0, 60) : c.title,
+          updatedAt: Date.now(),
+        };
+      })
+    );
+  };
+
   const send = (text?: string) => {
     const content = (text ?? input).trim();
-    if (!content || isTyping) return;
+    const convId = active?.id;
+    if (!content || isTyping || !convId) return;
     const history = historyFor(messages);
     const userMsg: ChatMessage = { id: makeId(), role: "user", timestamp: nowTime(), content };
-    setMessages((m) => [...m, userMsg]);
+    patchConversation(convId, (m) => [...m, userMsg]);
     setInput("");
     setIsTyping(true);
     askBackend(content, history)
       .then(({ msg, memories }) => {
-        setMessages((m) => [...m, msg]);
+        patchConversation(convId, (m) => [...m, msg]);
+        setRecalled(memories);
       })
       .catch((err: Error) => {
         const timedOut = err.name === "TimeoutError" || err.name === "AbortError";
-        setMessages((m) => [...m, {
+        patchConversation(convId, (m) => [...m, {
           id: makeId(), role: "assistant", timestamp: nowTime(), kind: "text", error: true,
           content: timedOut ? "That took too long to answer. Please try again, or ask a narrower question." : err.message,
         }]);
@@ -92,11 +181,27 @@ export default function AssistantPage() {
       .finally(() => setIsTyping(false));
   };
 
-  const clearConversation = () => {
-    setMessages([{
-      id: makeId(), role: "assistant", timestamp: nowTime(), kind: "text",
-      content: "Conversation cleared. How can I help you with your subscriptions?",
-    }]);
+  const newConversation = () => {
+    const conv: Conversation = {
+      id: makeId(), title: "New conversation", messages: greeting(admin.name), updatedAt: Date.now(),
+    };
+    setConversations((prev) => [conv, ...prev]);
+    setActiveId(conv.id);
+    setInput("");
+  };
+
+  const selectConversation = (id: string) => {
+    setActiveId(id);
+    setInput("");
+  };
+
+  const deleteConversation = (id: string) => {
+    setConversations((prev) => {
+      const next = prev.filter((c) => c.id !== id);
+      if (next.length) return next;
+      return [{ id: makeId(), title: "New conversation", messages: greeting(admin.name), updatedAt: Date.now() }];
+    });
+    if (id === active?.id) setActiveId(null);
   };
 
   const renderMessageBubble = (m: ChatMessage) => (
@@ -174,40 +279,46 @@ export default function AssistantPage() {
     </div>
   );
 
+  const composer = (
+    <div className="flex w-full items-end gap-2">
+      <div className="relative flex-1">
+        <textarea
+          ref={textareaRef}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
+          placeholder="Ask about subscriptions, renewals, usage, or savings..."
+          rows={1}
+          className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] min-h-[40px] max-h-[200px] overflow-y-auto"
+        />
+      </div>
+      <button onClick={() => send()} disabled={isTyping || !input.trim()} className="h-10 w-10 flex items-center justify-center rounded-lg bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
+        <Send size={16} />
+      </button>
+    </div>
+  );
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-2">
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={clearConversation}><Trash2 size={14} /> New conversation</Button>
         </div>
       </div>
-      <div className="flex-1 min-h-0 w-full overflow-hidden">
-        {isEmptyState ? (
-          <div className="flex min-h-0 flex-1 items-center justify-center w-full px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl w-full text-center">
-              <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-slate-900 mb-6">
-                Hello {firstName}
-              </h1>
-              <div className="flex w-full items-end gap-2">
-                <div className="flex-1 relative">
-                  <textarea
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                    placeholder="Ask about subscriptions, renewals, usage, or savings..."
-                    rows={1}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] resize-none min-h-[40px] max-h-32"
-                  />
-                </div>
-                <button onClick={() => send()} disabled={isTyping || !input.trim()} className="h-10 w-10 flex items-center justify-center rounded-lg bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
-                  <Send size={16} />
-                </button>
-              </div>
-            </div>
+
+      {isEmptyState ? (
+        <div className="flex min-h-0 flex-1 items-center justify-center px-4 sm:px-6">
+          <div className="w-full max-w-2xl text-center">
+            <h1 className="mb-6 text-[28px] font-semibold tracking-tight text-slate-900 sm:text-[32px]">
+              Hello {firstName}
+            </h1>
+            {composer}
           </div>
-        ) : (
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 max-w-3xl mx-auto">
+        </div>
+      ) : (
+        <>
+          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6">
               {messages.map(renderMessage)}
               {isTyping && (
                 <div className="flex gap-3">
@@ -220,26 +331,14 @@ export default function AssistantPage() {
                 </div>
               )}
             </div>
-            <div className="shrink-0 border-t border-slate-200 p-4 max-w-3xl mx-auto">
-              <div className="flex items-end gap-2">
-                <div className="flex-1 relative">
-                  <textarea
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                    placeholder="Ask about subscriptions, renewals, usage, or savings..."
-                    rows={1}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] resize-none min-h-[40px] max-h-32"
-                  />
-                </div>
-                <button onClick={() => send()} disabled={isTyping || !input.trim()} className="h-10 w-10 flex items-center justify-center rounded-lg bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
-                  <Send size={16} />
-                </button>
-              </div>
+          </div>
+          <div className="shrink-0">
+            <div className="mx-auto w-full max-w-3xl px-4 pb-4 pt-2 sm:px-6">
+              {composer}
             </div>
           </div>
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 }
