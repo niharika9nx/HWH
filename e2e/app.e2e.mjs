@@ -92,7 +92,7 @@ await step("session survives a reload", async () => {
 });
 
 const pages = [
-  ["/app/analytics", [], "03-analytics"],
+  ["/app/dashboard", [], "03-dashboard"],
   ["/app/tools", ["Okta", "Slack"], "04-tools"],
   ["/app/tools/okta", ["Okta"], "05-tool-okta"],
   ["/app/renewals", ["Okta"], "06-renewals"],
