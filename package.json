@@ -13,6 +13,7 @@
     "load": "npm --prefix data-gen run load",
     "test": "npm --prefix server test",
     "test:e2e": "node e2e/app.e2e.mjs",
+    "postinstall": "npm --prefix server install --include=dev",
     "start": "npm run build && npm --prefix server start",
     "server": "npm --prefix server run dev"
   },
