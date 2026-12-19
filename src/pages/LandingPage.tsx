@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+﻿import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight, ShieldCheck, BarChart3, Brain, BellRing, Copy, TrendingDown, Bot,
   CheckCircle2, Menu, X, Sparkles, LineChart, Wallet
@@ -18,7 +18,7 @@ export default function LandingPage() {
   );
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-[#f5f7fa] text-slate-900">
       {/* Nav */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200/70">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -68,8 +68,8 @@ export default function LandingPage() {
                 <Sparkles size={14} />
                 Memory-powered subscription intelligence for modern teams
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
-                Meet <span className="text-indigo-600">RE-KNEW</span> – Your Intelligent Subscription Management Agent.
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-900 leading-[1.08]">
+                Meet <span className="text-indigo-600">RE-KNEW</span> - Your Intelligent Subscription Management Agent.
               </h1>
               <p className="mt-6 text-lg text-slate-600 leading-relaxed max-w-xl">
                 Never lose track of a subscription decision again. RE-KNEW remembers your company's software history, analyses usage, identifies unnecessary expenses, and helps you make smarter subscription decisions.
@@ -104,7 +104,7 @@ export default function LandingPage() {
                     app.re-knew.com/dashboard
                   </div>
                 </div>
-                <div className="p-4 sm:p-5 bg-[#f6f8fb]">
+                <div className="p-4 sm:p-5 bg-[#f5f7fa]">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
                       { label: "Monthly Spend", value: "$35,059", color: "text-slate-900" },
@@ -339,3 +339,4 @@ export default function LandingPage() {
     </div>
   );
 }
+

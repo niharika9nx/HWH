@@ -142,7 +142,7 @@ export default function ReportsPage() {
             <p className="text-sm text-slate-500 mt-1 max-w-2xl">Generate professional reports for finance, operations, and leadership. Export as CSV for analysis or as PDF for sharing.</p>
           </div>
           <div className="text-xs text-slate-500 bg-white border border-slate-200 rounded-lg px-3 py-2">
-            Data as of <span className="font-medium text-slate-700">Jun 19, 2026</span> · Demo workspace
+            Data as of <span className="font-medium text-slate-700">Jun 19, 2026</span>
           </div>
         </div>
       </div>
@@ -223,8 +223,11 @@ function buildPrintable(report: ReportDef): string {
   const totalMonthly = subscriptions.reduce((s,t)=>s+t.monthlyCost,0);
   const totalAnnual = subscriptions.reduce((s,t)=>s+t.annualCost,0);
   return `<!doctype html><html><head><meta charset="utf-8"/><title>${report.title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body{font-family:Inter,Arial,sans-serif;color:#0f172a;padding:32px;line-height:1.4}
+    body{font-family:'Montserrat',Arial,sans-serif;color:#0f172a;padding:32px;line-height:1.4}
     h1{font-size:24px;margin:0 0 4px} .muted{color:#64748b;font-size:13px}
     .meta{margin:16px 0 24px;display:flex;gap:24px;flex-wrap:wrap}
     .pill{background:#f1f5f9;padding:8px 12px;border-radius:8px;font-size:13px}

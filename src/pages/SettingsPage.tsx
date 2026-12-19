@@ -117,7 +117,7 @@ export default function SettingsPage() {
           <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Plug size={20} /></div>
           <div>
             <h2 className="text-lg font-semibold text-slate-900">Integrations</h2>
-            <p className="text-sm text-slate-500">Connect tools to sync subscription and usage data (demo configuration).</p>
+            <p className="text-sm text-slate-500">Connect tools to sync subscription and usage data.</p>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -157,7 +157,7 @@ export default function SettingsPage() {
         </div>
         <div className="space-y-4 max-w-3xl text-sm">
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-            <p className="font-medium text-slate-900">Persistent memory (Hindsight-ready)</p>
+            <p className="font-medium text-slate-900">Persistent memory</p>
             <p className="mt-1 text-slate-600 leading-relaxed">The platform is designed to store subscription history, negotiation outcomes, renewal decisions, and feedback in a persistent memory layer. The AI uses this context to make better recommendations while validating against current usage and cost data.</p>
           </div>
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-start gap-3">

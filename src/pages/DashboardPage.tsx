@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CreditCard,
@@ -65,7 +65,7 @@ export default function DashboardPage() {
     () =>
       subscriptions
         .map((s) => ({
-          name: s.name.length > 10 ? s.name.slice(0, 10) + "…" : s.name,
+          name: s.name.length > 10 ? s.name.slice(0, 10) + "..." : s.name,
           fullName: s.name,
           utilization: percent(s.licensesUsed, s.licensesTotal),
           active: s.licensesUsed,
@@ -171,7 +171,7 @@ export default function DashboardPage() {
     },
     {
       tone: "info" as const,
-      text: "A previous Salesforce negotiation (2025-08) achieved a 15% discount — use this as leverage against the proposed 8% uplift.",
+      text: "A previous Salesforce negotiation (2025-08) achieved a 15% discount - use this as leverage against the proposed 8% uplift.",
     },
     {
       tone: "warn" as const,
@@ -201,98 +201,45 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-slate-500">
-            Overview of your subscription spend, usage, and optimization signals.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-slate-500">Date range:</span>
-          <div className="flex rounded-lg border border-slate-200 bg-white p-1">
-            {RANGE_OPTIONS.map((o) => (
-              <button
-                key={o.value}
-                onClick={() => setRange(o.value)}
-                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                  range === o.value
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex rounded-[12px] border border-slate-200/70 bg-white/70 p-1 backdrop-blur-sm">
+          {RANGE_OPTIONS.map((o) => (
+            <button
+              key={o.value}
+              onClick={() => setRange(o.value)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-[9px] transition-all duration-200 ${
+                range === o.value
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-slate-500 hover:text-slate-900 hover:bg-white"
+              }`}
+            >
+              {o.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Summary stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard
-          icon={Layers}
-          label="Total Subscriptions"
-          value={String(subscriptions.length)}
-          sub="Across 9 categories"
-          tone="indigo"
-        />
-        <StatCard
-          icon={CreditCard}
-          label="Total Monthly Spend"
-          value={formatCurrency(totalMonthly)}
-          sub="Current active stack"
-          tone="blue"
-        />
-        <StatCard
-          icon={Wallet}
-          label="Total Annual Spend"
-          value={formatCurrency(totalAnnual)}
-          sub="Projected annualized"
-          tone="slate"
-        />
-        <StatCard
-          icon={Users}
-          label="Active Users Across Tools"
-          value={activeUsers.toLocaleString()}
-          sub={`${unusedLicenses} unused licenses`}
-          tone="indigo"
-        />
-        <StatCard
-          icon={AlertTriangle}
-          label="Unused / Underutilized Licenses"
-          value={String(unusedLicenses)}
-          sub="Across all subscriptions"
-          tone="amber"
-        />
-        <StatCard
-          icon={CalendarClock}
-          label="Upcoming Renewals"
-          value={String(upcomingRenewals)}
-          sub="Within the next 45 days"
-          tone="red"
-        />
-        <StatCard
-          icon={TrendingDown}
-          label="Potential Monthly Savings"
-          value={formatCurrency(potentialSavings)}
-          sub="Based on AI recommendations"
-          tone="green"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <StatCard icon={Layers} label="Total Subscriptions" value={String(subscriptions.length)} tone="slate" />
+        <StatCard icon={CreditCard} label="Monthly Spend" value={formatCurrency(totalMonthly)} tone="slate" />
+        <StatCard icon={Wallet} label="Annual Spend" value={formatCurrency(totalAnnual)} tone="slate" />
+        <StatCard icon={Users} label="Active Licenses" value={usedLicenses.toLocaleString()} tone="slate" />
+        <StatCard icon={AlertTriangle} label="Unused Licenses" value={String(unusedLicenses)} tone="amber" />
+        <StatCard icon={CalendarClock} label="Upcoming Renewals" value={String(upcomingRenewals)} tone="amber" />
+        <StatCard icon={TrendingDown} label="Potential Savings" value={formatCurrency(potentialSavings)} tone="green" />
       </div>
 
       {/* Charts row */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="card p-5 xl:col-span-2">
-          <SectionHeader
-            title="Subscription Spending Overview"
-            subtitle="Monthly spend compared to the previous period."
-          />
+        <div className="card p-6 xl:col-span-2">
+          <SectionHeader title="Spending trend" />
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={spendingData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e7eaf0" vertical={false} />
                 <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
                 <YAxis
                   tick={{ fontSize: 12, fill: "#64748b" }}
@@ -303,225 +250,88 @@ export default function DashboardPage() {
                 />
                 <Tooltip
                   formatter={(value: number) => formatCurrency(value)}
-                  contentStyle={{ borderRadius: 10, border: "1px solid #e5e7eb", fontSize: 13 }}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #e7eaf0", fontSize: 12, boxShadow: "0 8px 24px rgba(15,23,42,0.06)" }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line
-                  type="monotone"
-                  dataKey="spend"
-                  name="Current period"
-                  stroke="#4f46e5"
-                  strokeWidth={2.5}
-                  dot={{ r: 3 }}
-                  activeDot={{ r: 5 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="previous"
-                  name="Previous period"
-                  stroke="#94a3b8"
-                  strokeWidth={2}
-                  strokeDasharray="5 5"
-                  dot={false}
-                />
+                <Line type="monotone" dataKey="spend" name="Current" stroke="#4f46e5" strokeWidth={2.2} dot={{ r: 2.5 }} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="previous" name="Previous" stroke="#a3b0c2" strokeWidth={1.8} strokeDasharray="5 5" dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="card p-5">
-          <SectionHeader
-            title="Subscription Distribution"
-            subtitle="Monthly spend by software category."
-          />
-          <div className="h-72 flex items-center">
+        <div className="card p-6">
+          <SectionHeader title="Spend by category" />
+          <div className="h-64 flex items-center">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie
-                  data={categorySpend}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={70}
-                  outerRadius={110}
-                  paddingAngle={2}
-                >
+                <Pie data={categorySpend} dataKey="value" nameKey="name" innerRadius={68} outerRadius={100} paddingAngle={2} stroke="none">
                   {categorySpend.map((entry, index) => (
                     <Cell key={index} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip
-                  formatter={(v: number) => formatCurrency(v)}
-                  contentStyle={{ borderRadius: 10, border: "1px solid #e5e7eb", fontSize: 13 }}
-                />
+                <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: 12, border: "1px solid #e7eaf0", fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 mt-2">
-            {categorySpend.map((c) => (
-              <div
-                key={c.name}
-                className="flex items-center gap-2 text-xs text-slate-600"
-              >
-                <span
-                  className="h-2.5 w-2.5 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: c.color }}
-                />
-                <span className="truncate">{c.name}</span>
-                <span className="ml-auto text-slate-400">{formatCurrency(c.value)}</span>
+          <div className="space-y-2 mt-2">
+            {categorySpend.slice(0, 5).map((c) => (
+              <div key={c.name} className="flex items-center gap-2.5 text-xs text-slate-600">
+                <span className="h-2 w-2 rounded-full flex-shrink-0" style={{ backgroundColor: c.color }} />
+                <span className="truncate flex-1">{c.name}</span>
+                <span className="text-slate-400 tabular-nums">{formatCurrency(c.value)}</span>
               </div>
             ))}
           </div>
         </div>
+      </div>
 
-        <div className="card p-5">
-          <SectionHeader
-            title="Software Usage Analytics"
-            subtitle="License utilization by tool (active vs. purchased)."
-          />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div className="card p-6">
+          <SectionHeader title="License utilization" />
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={usageByTool}
-                margin={{ top: 5, right: 10, left: 0, bottom: 30 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 11, fill: "#64748b" }}
-                  axisLine={false}
-                  tickLine={false}
-                  interval={0}
-                  angle={-25}
-                  textAnchor="end"
-                />
-                <YAxis
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                  axisLine={false}
-                  tickLine={false}
-                  domain={[0, 100]}
-                  tickFormatter={(v) => `${v}%`}
-                  width={40}
-                />
+              <BarChart data={usageByTool} margin={{ top: 5, right: 10, left: 0, bottom: 28 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e7eaf0" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} axisLine={false} tickLine={false} interval={0} angle={-25} textAnchor="end" />
+                <YAxis tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} domain={[0, 100]} tickFormatter={(v) => `${v}%`} width={40} />
                 <Tooltip
                   formatter={(v: number) => [`${v}%`, "Utilization"]}
                   labelFormatter={(_: any, payload: any) => payload?.[0]?.payload?.fullName || ""}
-                  contentStyle={{ borderRadius: 10, border: "1px solid #e5e7eb", fontSize: 13 }}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #e7eaf0", fontSize: 12 }}
                 />
-                <Bar dataKey="utilization" name="Utilization" radius={[6, 6, 0, 0]} barSize={28}>
+                <Bar dataKey="utilization" name="Utilization" radius={[6, 6, 0, 0]} barSize={26}>
                   {usageByTool.map((entry, index) => (
                     <Cell
                       key={index}
-                      fill={
-                        entry.utilization >= 75
-                          ? "#10b981"
-                          : entry.utilization >= 50
-                            ? "#f59e0b"
-                            : "#f43f5e"
-                      }
+                      fill={entry.utilization >= 75 ? "#10b981" : entry.utilization >= 50 ? "#f59e0b" : "#f43f5e"}
                     />
                   ))}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" /> Healthy (≥75%)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-amber-500" /> Moderate (50-74%)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-rose-500" /> Low (&lt;50%)
-            </span>
+          <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Healthy (75% or more)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Moderate (50-74%)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Low (&lt;50%)</span>
           </div>
         </div>
-      </div>
 
-      {/* Financial & Utilization */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="card p-5 xl:col-span-2">
-          <SectionHeader
-            title="Spending by department"
-            subtitle="Estimated allocation by owner/usage."
-          />
-          <div className="space-y-3">
+        <div className="card p-6">
+          <SectionHeader title="Spend by department" />
+          <div className="space-y-4">
             {departmentSpend.map((d) => {
               const max = Math.max(...departmentSpend.map((x) => x.amount));
               return (
                 <div key={d.department}>
-                  <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="text-slate-700">{d.department}</span>
-                    <span className="font-medium text-slate-900">{formatCurrency(d.amount)}</span>
+                  <div className="flex items-center justify-between text-sm mb-1.5">
+                    <span className="text-slate-600">{d.department}</span>
+                    <span className="font-medium text-slate-900 tabular-nums">{formatCurrency(d.amount)}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-indigo-500"
-                      style={{ width: `${(d.amount / max) * 100}%` }}
-                    />
+                  <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-full rounded-full bg-indigo-500/80" style={{ width: `${(d.amount / max) * 100}%` }} />
                   </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-5 pt-4 border-t border-slate-200">
-            <p className="text-xs text-slate-500">
-              Note: Department spend is an allocation estimate based on tool ownership and usage distribution.
-            </p>
-          </div>
-        </div>
-
-        <div className="card p-5 xl:col-span-1">
-          <SectionHeader
-            title="License Utilization"
-            subtitle="Purchased vs. actively used licenses across all tools."
-          />
-          <div className="grid grid-cols-3 gap-4 mb-5">
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-              <p className="text-xs text-slate-500">Total purchased</p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900">{totalLicenses}</p>
-            </div>
-            <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-4">
-              <p className="text-xs text-emerald-700">In use</p>
-              <p className="mt-1 text-2xl font-semibold text-emerald-700">{usedLicenses}</p>
-            </div>
-            <div className="rounded-xl bg-amber-50 border border-amber-100 p-4">
-              <p className="text-xs text-amber-700">Unused</p>
-              <p className="mt-1 text-2xl font-semibold text-amber-700">{unusedLicenses}</p>
-            </div>
-          </div>
-          <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="text-slate-600">Overall utilization</span>
-            <span className="font-semibold text-slate-900">{percent(usedLicenses, totalLicenses)}%</span>
-          </div>
-          <div className="h-3 rounded-full bg-slate-100 overflow-hidden mb-6">
-            <div
-              className="h-full rounded-full bg-indigo-600"
-              style={{ width: `${percent(usedLicenses, totalLicenses)}%` }}
-            />
-          </div>
-
-          <p className="text-sm font-semibold text-slate-900 mb-3">
-            Underutilized subscriptions (&lt; 60%)
-          </p>
-          <div className="space-y-3">
-            {underutilized.map((s) => {
-              const util = percent(s.licensesUsed, s.licensesTotal);
-              return (
-                <div key={s.id} className="flex items-center gap-3">
-                  <span className="w-28 text-sm text-slate-700 truncate">{s.name}</span>
-                  <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-amber-500"
-                      style={{ width: `${util}%` }}
-                    />
-                  </div>
-                  <span className="text-xs font-medium text-slate-600 w-10 text-right">
-                    {util}%
-                  </span>
-                  <span className="text-xs text-slate-400 w-20 text-right">
-                    {s.licensesTotal - s.licensesUsed} unused
-                  </span>
                 </div>
               );
             })}
@@ -531,14 +341,13 @@ export default function DashboardPage() {
 
       {/* Renewals + Insights */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="card p-5 xl:col-span-2">
+        <div className="card p-6 xl:col-span-2">
           <SectionHeader
-            title="Upcoming Renewals"
-            subtitle="Renewals and deadlines that need your attention."
+            title="Upcoming renewals"
             action={
               <button
                 onClick={() => navigate("/app/renewals")}
-                className="text-sm font-medium text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1"
+                className="text-sm font-medium text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1.5 transition-colors duration-200"
               >
                 View all <ArrowRight size={14} />
               </button>
@@ -547,42 +356,34 @@ export default function DashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                  <th className="py-3 pr-4">Software</th>
-                  <th className="py-3 pr-4">Renewal date</th>
-                  <th className="py-3 pr-4">Cost</th>
-                  <th className="py-3 pr-4">Days remaining</th>
-                  <th className="py-3">Status</th>
+                <tr className="text-left text-[11px] font-semibold text-slate-500 uppercase tracking-[0.08em] border-b border-slate-200/70">
+                  <th className="py-3 pr-4 font-semibold">Software</th>
+                  <th className="py-3 pr-4 font-semibold">Renewal date</th>
+                  <th className="py-3 pr-4 font-semibold">Cost</th>
+                  <th className="py-3 pr-4 font-semibold">Days left</th>
+                  <th className="py-3 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100/80">
                 {renewals.slice(0, 6).map((r) => {
                   const tone = renewalTone(r.daysRemaining);
                   return (
                     <tr
                       key={r.id}
-                      className="hover:bg-slate-50 cursor-pointer"
+                      className="hover:bg-slate-50/70 cursor-pointer transition-colors duration-150"
                       onClick={() => navigate(`/app/tools/${r.softwareId}`)}
                     >
-                      <td className="py-3 pr-4 font-medium text-slate-900">{r.software}</td>
-                      <td className="py-3 pr-4 text-slate-600">{formatDate(r.renewalDate)}</td>
-                      <td className="py-3 pr-4 text-slate-700">
-                        {formatCurrency(r.cost)}<span className="text-slate-400">/yr</span>
+                      <td className="py-3.5 pr-4 font-medium text-slate-900">{r.software}</td>
+                      <td className="py-3.5 pr-4 text-slate-500">{formatDate(r.renewalDate)}</td>
+                      <td className="py-3.5 pr-4 text-slate-700 tabular-nums">
+                        {formatCurrency(r.cost)}<span className="text-slate-400 font-normal">/yr</span>
                       </td>
-                      <td className="py-3 pr-4">
-                        <span
-                          className={
-                            tone === "red"
-                              ? "text-rose-600 font-medium"
-                              : tone === "amber"
-                                ? "text-amber-600 font-medium"
-                                : "text-slate-700"
-                          }
-                        >
-                          {r.daysRemaining} days
+                      <td className="py-3.5 pr-4">
+                        <span className={tone === "red" ? "text-rose-600 font-medium" : tone === "amber" ? "text-amber-600 font-medium" : "text-slate-600"}>
+                          {r.daysRemaining}d
                         </span>
                       </td>
-                      <td className="py-3">
+                      <td className="py-3.5">
                         <StatusBadge status={r.status} />
                       </td>
                     </tr>
@@ -593,78 +394,56 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="card p-5 xl:col-span-1">
-          <div className="flex items-start justify-between gap-3 mb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-slate-900 tracking-tight">AI Insights</h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5 text-[10px] font-semibold ring-1 ring-indigo-200">
-                  <Brain size={11} /> Memory-aware
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-slate-500">
-                Generated from usage, spend, and historical context.
-              </p>
-            </div>
+        <div className="card p-6 xl:col-span-1">
+          <div className="flex items-center justify-between gap-3 mb-5">
+            <h2 className="text-[17px] font-semibold text-slate-900 tracking-tight">AI insights</h2>
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50/80 text-indigo-600 px-2 py-0.5 text-[10px] font-medium ring-1 ring-indigo-100">
+              <Brain size={11} /> Memory
+            </span>
           </div>
-          <div className="space-y-3">
-            {insights.map((ins, i) => (
+          <div className="space-y-2.5">
+            {insights.slice(0, 6).map((ins, i) => (
               <button
                 key={i}
                 onClick={ins.action || (() => {})}
-                className="w-full text-left rounded-xl border border-slate-200 p-3.5 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                className="w-full text-left rounded-[14px] border border-slate-200/60 bg-white/40 p-3.5 hover:bg-white hover:border-slate-300/70 transition-all duration-200"
               >
                 <div className="flex gap-3">
-                  <span
-                    className={`mt-1 h-2 w-2 rounded-full flex-shrink-0 ${insightDotColor(ins.tone)}`}
-                  />
-                  <p className="text-sm text-slate-700 leading-relaxed">{ins.text}</p>
+                  <span className={`mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0 ${insightDotColor(ins.tone)}`} />
+                  <p className="text-[13px] text-slate-600 leading-relaxed">{ins.text}</p>
                 </div>
               </button>
             ))}
           </div>
           <button
             onClick={() => navigate("/app/recommendations")}
-            className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-50 text-indigo-700 px-4 py-2.5 text-sm font-medium hover:bg-indigo-100 transition-colors"
+            className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-indigo-50/70 text-indigo-700 px-4 py-2.5 text-sm font-medium hover:bg-indigo-100/70 transition-colors duration-200"
           >
-            <Sparkles size={16} /> Review {pendingRecs} pending recommendations
+            <Sparkles size={15} /> {pendingRecs} pending recommendations
           </button>
         </div>
       </div>
 
       {/* Duplicate Software Detection */}
-      <div className="card p-5">
-        <SectionHeader
-          title="Duplicate Software Detection"
-          subtitle="Overlapping tools with potential consolidation opportunities."
-        />
-        <div className="space-y-4">
+      <div className="card p-6">
+        <SectionHeader title="Overlap detection" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {overlapGroups.map((g) => (
-            <div key={g.name} className="rounded-xl border border-slate-200 p-4">
+            <div key={g.name} className="rounded-[16px] border border-slate-200/70 bg-white/40 p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-semibold text-slate-900">{g.name}</p>
-                  <p className="text-sm text-slate-500 mt-0.5">{g.tools.join(" · ")}</p>
+                  <p className="font-semibold text-slate-900 text-sm">{g.name}</p>
+                  <p className="text-xs text-slate-500 mt-1">{g.tools.join(" · ")}</p>
                 </div>
-                <span className="inline-flex items-center rounded-full bg-amber-50 text-amber-700 px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-amber-200">
+                <span className="inline-flex items-center rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ring-amber-200/70">
                   Overlap
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-                <div>
-                  <p className="text-slate-500">Departments</p>
-                  <p className="mt-0.5 text-slate-700">{g.departments.join(", ")}</p>
-                </div>
-                <div>
-                  <p className="text-slate-500">Combined annual cost</p>
-                  <p className="mt-0.5 text-slate-900 font-semibold">
-                    {formatCurrency(g.combinedAnnual)}
-                  </p>
-                </div>
+              <div className="mt-4 flex items-center justify-between text-xs">
+                <span className="text-slate-500">Combined annual cost</span>
+                <span className="text-slate-900 font-semibold tabular-nums">{formatCurrency(g.combinedAnnual)}</span>
               </div>
-              <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                <span className="font-medium text-slate-700">AI assessment:</span> {g.note}
-              </p>
+              <p className="mt-3 text-[12px] text-slate-500 leading-relaxed line-clamp-3">{g.note}</p>
             </div>
           ))}
         </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Logo } from "../components/Logo";
@@ -40,7 +40,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f8fb] flex">
+    <div className="min-h-screen bg-[#f5f7fa] flex">
       <div className="hidden lg:flex lg:w-[44%] bg-[#111a2e] text-white p-12 flex-col justify-between relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-20 -right-20 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
@@ -48,8 +48,8 @@ export default function SignupPage() {
         </div>
         <Logo light />
         <div className="relative max-w-md">
-          <p className="text-sm font-semibold text-indigo-300 uppercase tracking-wider mb-4">Remember Better. Spend Smarter.</p>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight">Bring clarity to your software stack with RE-KNEW.</h1>
+          <p className="text-[11px] font-semibold text-indigo-300 uppercase tracking-[0.2em] mb-5">Remember Better. Spend Smarter.</p>
+          <h1 className="text-4xl font-semibold leading-tight tracking-tight">Bring clarity to your software stack.</h1>
           <p className="mt-5 text-slate-300 leading-relaxed">
             Join teams using RE-KNEW to track subscriptions, reduce waste, and make confident renewal decisions.
           </p>
@@ -73,8 +73,8 @@ export default function SignupPage() {
       <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
           <div className="lg:hidden mb-8"><Logo /></div>
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Create your account</h2>
+          <div className="bg-white/80 backdrop-blur-xl border border-slate-200/70 rounded-[20px] shadow-[0_8px_30px_rgba(15,23,42,0.05)] p-8 sm:p-9">
+            <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Create your account</h2>
             <p className="mt-2 text-sm text-slate-500">Start managing subscriptions smarter with RE-KNEW.</p>
 
             <button onClick={google} disabled={loading} className="mt-6 w-full inline-flex items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-60">
@@ -138,3 +138,4 @@ export default function SignupPage() {
     </div>
   );
 }
+
