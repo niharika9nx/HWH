@@ -289,11 +289,11 @@ export default function AssistantPage() {
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
           placeholder="Ask about subscriptions, renewals, usage, or savings..."
           rows={1}
-          className={cn("w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] min-h-[52px] max-h-[200px] overflow-y-auto", isEmptyState && !input.trim() && "rk-composer-glow")}
+          className={cn("w-full resize-none rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] min-h-[40px] max-h-[200px] overflow-y-auto", isEmptyState && !input.trim() && "rk-composer-glow")}
         />
       </div>
-      <button onClick={() => send()} disabled={isTyping || !input.trim()} className="h-[52px] w-[52px] flex items-center justify-center rounded-xl bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
-        <Send size={20} />
+      <button onClick={() => send()} disabled={isTyping || !input.trim()} className="h-10 w-10 flex items-center justify-center rounded-lg bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
+        <Send size={16} />
       </button>
     </div>
   );
@@ -320,8 +320,8 @@ export default function AssistantPage() {
         <div className="no-scrollbar relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
           <span aria-hidden="true" className="rk-orb" style={{ width: 340, height: 340, top: "10%", left: "6%", background: "rgba(169, 189, 169, 0.55)", ["--rk-duration" as string]: "11s" } as React.CSSProperties} />
           <span aria-hidden="true" className="rk-orb" style={{ width: 280, height: 280, bottom: "8%", right: "8%", background: "rgba(242, 154, 98, 0.32)", ["--rk-duration" as string]: "13s", ["--rk-delay" as string]: "1.2s" } as React.CSSProperties} />
-          <div className="relative z-10 mx-auto flex min-h-[118%] w-full max-w-3xl flex-col items-center justify-center px-4 pb-[30vh] pt-10 text-center sm:px-6">
-            <h1 className="mb-8 text-[36px] font-semibold tracking-tight text-slate-900 sm:text-[48px]">
+          <div className="relative z-10 mx-auto w-full max-w-2xl px-4 pt-[13vh] text-center sm:px-6">
+            <h1 className="mb-6 text-[28px] font-semibold tracking-tight text-slate-900 sm:text-[32px]">
               <span className="rk-assistant-rise inline-block">Hello</span>{" "}
               <span className="rk-assistant-rise inline-block text-[#496B57]" style={{ animationDelay: "140ms" }}>{firstName}</span>
             </h1>
@@ -329,6 +329,8 @@ export default function AssistantPage() {
               {composer}
             </div>
           </div>
+          {/* Extended page length: empty space below so the page scrolls naturally */}
+          <div aria-hidden="true" className="h-[65vh]" />
         </div>
       ) : (
         <>
