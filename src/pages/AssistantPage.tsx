@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Send, Sparkles, Bot, User, Brain, Trash2, Plus, ChevronRight, Info } from "lucide-react";
 import { Button, cn } from "../components/ui";
 import { useApp } from "../context/AppContext";
@@ -75,11 +75,7 @@ export default function AssistantPage() {
   const [messages, setMessages] = useState<ChatMessage[]>(() => greeting(admin.name));
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [showHistory, setShowHistory] = useState(true);
-  const endRef = useRef<HTMLDivElement | null>(null);
-
-
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isTyping]);
+  const [showHistory, setShowHistory] = useState(false);
 
   const [recalled, setRecalled] = useState<Memory[]>([]);
   const memoryContext = useMemo(() => recalled.slice(0, 6).map((m) => ({
@@ -118,8 +114,8 @@ export default function AssistantPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex min-h-0 flex-1 flex-col space-y-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF3EE] text-[#3D5A49] px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-[#C7D9CC]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#496B57]" /> RE-KNEW online
@@ -136,9 +132,9 @@ export default function AssistantPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[calc(100vh-260px)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-5 lg:grid-cols-12">
         {/* History panel */}
-        <div className={cn("lg:col-span-3 card p-4 flex flex-col", !showHistory && "hidden lg:flex")}>
+        <div className={cn("lg:col-span-3 card min-h-0 overflow-y-auto p-4 flex flex-col", !showHistory && "hidden lg:flex")}>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-slate-900">This session</h3>
             <button onClick={clearConversation} className="p-1.5 rounded-md text-slate-400 hover:text-[#496B57] hover:bg-[#EDF3EE]" title="New conversation">
@@ -175,9 +171,9 @@ export default function AssistantPage() {
         </div>
 
         {/* Chat area */}
-        <div className="lg:col-span-9 card flex flex-col min-h-[560px]">
+        <div className="lg:col-span-9 card flex min-h-0 flex-col">
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
             {messages.map((m) => (
               <div key={m.id} className={cn("flex gap-3", m.role === "user" ? "justify-end" : "justify-start")}>
                 {m.role === "assistant" && (
@@ -269,16 +265,15 @@ export default function AssistantPage() {
                 </div>
               </div>
             )}
-            <div ref={endRef} />
           </div>
 
           {/* Suggested prompts */}
           {messages.length <= 2 && (
             <div className="px-4 sm:px-6 pb-2">
               <p className="text-xs font-medium text-slate-500 mb-2 flex items-center gap-1.5"><Sparkles size={13} className="text-[#6A8C77]" /> Suggested prompts</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-nowrap gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible">
                 {suggestedPrompts.map((p) => (
-                  <button key={p} onClick={() => send(p)} className="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors text-left">
+                  <button key={p} onClick={() => send(p)} className="shrink-0 whitespace-nowrap text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors text-left">
                     {p}
                   </button>
                 ))}
@@ -287,7 +282,7 @@ export default function AssistantPage() {
           )}
 
           {/* Composer */}
-          <div className="border-t border-slate-200 p-4">
+          <div className="shrink-0 border-t border-slate-200 p-4">
             <div className="flex items-end gap-2">
               <div className="flex-1 relative">
                 <textarea

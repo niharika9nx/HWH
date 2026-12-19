@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Bot, Building2, Users, AppWindow, BellRing, Sparkles, FileText, Settings,
   Search, Bell, ChevronDown, LogOut, Menu, X, UserCircle
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useLayoutEffect } from "react";
 import { Logo } from "../components/Logo";
 import { Avatar, cn } from "../components/ui";
 import { useApp } from "../context/AppContext";
@@ -25,10 +25,17 @@ export default function AppLayout() {
   const { admin, logout } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
+  const isAssistantPage = location.pathname === "/app/assistant";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [search, setSearch] = useState("");
+
+  useLayoutEffect(() => {
+    if (location.pathname !== "/app/assistant") {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname]);
 
   const pageTitle = useMemo(() => {
     const found = nav.find(n => location.pathname.startsWith(n.to));
@@ -125,7 +132,7 @@ export default function AppLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F3F6F1] text-slate-900">
+    <div className={cn("bg-[#F3F6F1] text-slate-900", isAssistantPage ? "h-dvh min-h-0 overflow-hidden" : "min-h-screen")}>
       {/* Desktop sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-[280px] lg:flex-col z-30">
         <SidebarContent />
@@ -145,9 +152,9 @@ export default function AppLayout() {
       )}
 
       {/* Main */}
-      <div className="lg:pl-[280px] min-h-screen flex flex-col">
+      <div className={cn("lg:pl-[280px] flex flex-col", isAssistantPage ? "h-full min-h-0" : "min-h-screen")}>
         {/* Header */}
-        <header className="sticky top-0 z-20 bg-white/70 backdrop-blur-xl border-b border-[#DFE7DE]">
+        <header className={cn("sticky top-0 z-20 bg-white/70 backdrop-blur-xl border-b border-[#DFE7DE]", isAssistantPage && "shrink-0")}>
           <div className="flex h-[72px] items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900 hover:bg-white/70 rounded-[10px] transition-colors duration-200" aria-label="Open menu">
               <Menu size={20} />
@@ -246,9 +253,9 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-10 py-8">
-          <div className="mx-auto max-w-[1560px] animate-fade-in">
-            <div className="mb-8">
+        <main className={cn("flex-1 px-4 sm:px-6 lg:px-10 py-8", isAssistantPage && "flex min-h-0 flex-col py-4 sm:py-5")}>
+          <div className={cn("mx-auto max-w-[1560px] animate-fade-in", isAssistantPage && "flex w-full min-h-0 flex-1 flex-col")}>
+            <div className={cn("mb-8", isAssistantPage && "mb-4 sm:mb-5")}>
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 mb-2">RE-KNEW</p>
               <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-slate-900">{pageTitle}</h1>
             </div>
@@ -256,7 +263,7 @@ export default function AppLayout() {
           </div>
         </main>
 
-        <footer className="px-6 lg:px-10 py-5 border-t border-slate-200/60 bg-white/30 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+        <footer className={cn("px-6 lg:px-10 py-5 border-t border-slate-200/60 bg-white/30 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2", isAssistantPage && "shrink-0")}>
           <span>© 2026 RE-KNEW. All rights reserved.</span>
           <span className="flex items-center gap-2"><span className={cn("h-1.5 w-1.5 rounded-full", !health.data ? "bg-slate-300" : healthOk ? "bg-[#496B57]" : "bg-[#F29A62]")}></span> {!health.data ? (health.error ? "Server unreachable" : "Checking status…") : healthOk ? "All systems operational" : "Running with reduced AI features"}</span>
         </footer>
