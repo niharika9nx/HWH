@@ -8,6 +8,8 @@ import AppLayout from "./layouts/AppLayout";
 import DashboardPage from "./pages/DashboardPage";
 import AssistantPage from "./pages/AssistantPage";
 import CompanyPage from "./pages/CompanyPage";
+import EmployeesPage from "./pages/EmployeesPage";
+import EmployeeDetailPage from "./pages/EmployeeDetailPage";
 import ToolsPage from "./pages/ToolsPage";
 import ToolDetailPage from "./pages/ToolDetailPage";
 import RenewalsPage from "./pages/RenewalsPage";
@@ -15,14 +17,20 @@ import RecommendationsPage from "./pages/RecommendationsPage";
 import ReportsPage from "./pages/ReportsPage";
 import SettingsPage from "./pages/SettingsPage";
 
+function Splash() {
+  return <div className="min-h-screen flex items-center justify-center bg-[#F3F6F1] text-sm text-slate-500">Loading…</div>;
+}
+
 function Protected({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useApp();
+  const { isAuthenticated, authChecked } = useApp();
+  if (!authChecked) return <Splash />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
 function PublicOnly({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useApp();
+  const { isAuthenticated, authChecked } = useApp();
+  if (!authChecked) return <Splash />;
   if (isAuthenticated) return <Navigate to="/app/dashboard" replace />;
   return <>{children}</>;
 }
@@ -39,6 +47,8 @@ export default function App() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="assistant" element={<AssistantPage />} />
         <Route path="company" element={<CompanyPage />} />
+        <Route path="employees" element={<EmployeesPage />} />
+        <Route path="employees/:id" element={<EmployeeDetailPage />} />
         <Route path="tools" element={<ToolsPage />} />
         <Route path="tools/:id" element={<ToolDetailPage />} />
         <Route path="analytics" element={<DashboardPage />} />

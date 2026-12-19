@@ -1,62 +1,114 @@
-import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
-import { admin as defaultAdmin, company as defaultCompany, recommendations as defaultRecs } from "../data/sampleData";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import type { Admin, Company, Recommendation } from "../data/types";
+import { apiFetch, ApiError, UNAUTHORIZED_EVENT } from "../lib/api";
+
+export type RecommendationDecisionStatus = Recommendation["status"];
+
+export interface Department { name: string; employees: number; active: number; tools_owned: number; annual_cost_owned: number }
+export interface CompanyInfo extends Company {
+  id: string;
+  size: number;
+  active_employees: number;
+  fiscal_year_start: string;
+  departmentDetails: Department[];
+}
+
+interface ApiUser { id: number; email: string; name: string; title: string; phone: string }
 
 interface AppState {
+  /** null while the session check is in flight. */
   isAuthenticated: boolean;
+  authChecked: boolean;
   admin: Admin;
-  company: Company;
-  recommendations: Recommendation[];
-  login: (email: string) => void;
-  logout: () => void;
-  updateAdmin: (patch: Partial<Admin>) => void;
-  updateCompany: (patch: Partial<Company>) => void;
-  setRecommendationStatus: (id: string, status: Recommendation["status"]) => void;
+  company: CompanyInfo | null;
+  /** Optimistic decision overlay, so the UI updates before the refetch. */
+  recommendationDecisions: Record<string, RecommendationDecisionStatus>;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (input: { name: string; email: string; password: string; title?: string }) => Promise<void>;
+  logout: () => Promise<void>;
+  updateAdmin: (patch: Partial<Admin> & { current_password?: string; new_password?: string }) => Promise<void>;
+  updateCompany: (patch: Partial<Pick<Company, "email" | "phone" | "website" | "address">>) => Promise<void>;
+  refreshCompany: () => Promise<void>;
+  setRecommendationStatus: (id: string, status: RecommendationDecisionStatus) => void;
 }
 
 const AppContext = createContext<AppState | null>(null);
 
-const STORAGE_KEY = "pn_app_state_v1";
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
+const toAdmin = (u: ApiUser | null): Admin => ({
+  name: u?.name ?? "", email: u?.email ?? "", phone: u?.phone ?? "", title: u?.title ?? "", avatar: initials(u?.name ?? ""),
+});
+
+function toCompany(c: any): CompanyInfo {
+  return {
+    id: c.id, name: c.name, industry: c.industry, size: c.size, fiscal_year_start: c.fiscal_year_start,
+    email: c.contact?.email ?? "", phone: c.contact?.phone ?? "", website: c.contact?.website ?? "", address: c.contact?.address ?? "",
+    employees: c.departments.reduce((t: number, d: Department) => t + d.employees, 0),
+    active_employees: c.active_employees,
+    departments: c.departments.map((d: Department) => d.name),
+    departmentDetails: c.departments,
+  };
+}
+
+const json = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    try { return localStorage.getItem(STORAGE_KEY + "_auth") === "1"; } catch { return false; }
-  });
-  const [adminState, setAdminState] = useState<Admin>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY + "_admin");
-      return raw ? { ...defaultAdmin, ...JSON.parse(raw) } : defaultAdmin;
-    } catch { return defaultAdmin; }
-  });
-  const [companyState, setCompanyState] = useState<Company>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY + "_company");
-      return raw ? { ...defaultCompany, ...JSON.parse(raw) } : defaultCompany;
-    } catch { return defaultCompany; }
-  });
-  const [recs, setRecs] = useState<Recommendation[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY + "_recs");
-      return raw ? JSON.parse(raw) : defaultRecs;
-    } catch { return defaultRecs; }
-  });
+  const [user, setUser] = useState<ApiUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [company, setCompany] = useState<CompanyInfo | null>(null);
+  const [decisions, setDecisions] = useState<Record<string, RecommendationDecisionStatus>>({});
 
-  useEffect(() => { try { localStorage.setItem(STORAGE_KEY + "_auth", isAuthenticated ? "1" : "0"); } catch {} }, [isAuthenticated]);
-  useEffect(() => { try { localStorage.setItem(STORAGE_KEY + "_admin", JSON.stringify(adminState)); } catch {} }, [adminState]);
-  useEffect(() => { try { localStorage.setItem(STORAGE_KEY + "_company", JSON.stringify(companyState)); } catch {} }, [companyState]);
-  useEffect(() => { try { localStorage.setItem(STORAGE_KEY + "_recs", JSON.stringify(recs)); } catch {} }, [recs]);
+  const refreshCompany = useCallback(async () => {
+    setCompany(toCompany(await apiFetch<any>("/api/company")));
+  }, []);
+
+  useEffect(() => {
+    apiFetch<{ user: ApiUser }>("/api/auth/me")
+      .then((r) => setUser(r.user))
+      .catch(() => setUser(null))
+      .finally(() => setAuthChecked(true));
+    const onUnauthorized = () => setUser(null);
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+  }, []);
+
+  useEffect(() => {
+    if (user) refreshCompany().catch(() => setCompany(null));
+    else { setCompany(null); setDecisions({}); }
+  }, [user, refreshCompany]);
 
   const value = useMemo<AppState>(() => ({
-    isAuthenticated,
-    admin: adminState,
-    company: companyState,
-    recommendations: recs,
-    login: (_email: string) => setIsAuthenticated(true),
-    logout: () => setIsAuthenticated(false),
-    updateAdmin: (patch) => setAdminState((p) => ({ ...p, ...patch })),
-    updateCompany: (patch) => setCompanyState((p) => ({ ...p, ...patch })),
-    setRecommendationStatus: (id, status) => setRecs((prev) => prev.map((r) => r.id === id ? { ...r, status } : r)),
-  }), [isAuthenticated, adminState, companyState, recs]);
+    isAuthenticated: user !== null,
+    authChecked,
+    admin: toAdmin(user),
+    company,
+    recommendationDecisions: decisions,
+    login: async (email, password) => {
+      const r = await apiFetch<{ user: ApiUser }>("/api/auth/login", json({ email, password }));
+      setUser(r.user);
+    },
+    signup: async (input) => {
+      const r = await apiFetch<{ user: ApiUser }>("/api/auth/signup", json(input));
+      setUser(r.user);
+    },
+    logout: async () => {
+      try { await apiFetch("/api/auth/logout", { method: "POST" }); } finally { setUser(null); }
+    },
+    updateAdmin: async (patch) => {
+      const body: Record<string, string> = {};
+      for (const k of ["name", "email", "phone", "title", "current_password", "new_password"] as const) {
+        const v = (patch as Record<string, string | undefined>)[k];
+        if (v !== undefined) body[k] = v;
+      }
+      const r = await apiFetch<{ user: ApiUser }>("/api/me", { method: "PATCH", body: JSON.stringify(body) });
+      setUser(r.user);
+    },
+    updateCompany: async (patch) => {
+      setCompany(toCompany(await apiFetch<any>("/api/company", { method: "PATCH", body: JSON.stringify(patch) })));
+    },
+    refreshCompany,
+    setRecommendationStatus: (id, status) => setDecisions((prev) => ({ ...prev, [id]: status })),
+  }), [user, authChecked, company, decisions, refreshCompany]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
@@ -66,3 +118,5 @@ export function useApp() {
   if (!ctx) throw new Error("useApp must be used within AppProvider");
   return ctx;
 }
+
+export { ApiError };

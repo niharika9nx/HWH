@@ -1,17 +1,19 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CreditCard,
   Wallet,
   TrendingDown,
-  Users,
   AlertTriangle,
   CalendarClock,
   Layers,
   ArrowRight,
   Sparkles,
   Brain,
-  DollarSign,
+  Trash2,
+  UserMinus,
+  PiggyBank,
+  ServerCrash,
 } from "lucide-react";
 import {
   PieChart,
@@ -32,156 +34,185 @@ import {
   StatCard,
   SectionHeader,
   StatusBadge,
+  EmptyState,
+  SkeletonBlock,
   formatCurrency,
-  formatDate,
-  renewalTone,
-  percent,
 } from "../components/ui";
-import { subscriptions, renewals, spendingByMonth, categorySpend, departmentSpend } from "../data/sampleData";
+import {
+  useApi,
+  AS_OF,
+  BACKEND_ERROR_HINT,
+  formatDateShort,
+  derivedRenewalStatus,
+  type EngineSummary,
+  type ToolsResponse,
+  type RecommendationsResponse,
+} from "../lib/api";
 import { useApp } from "../context/AppContext";
 
-const RANGE_OPTIONS = [
-  { label: "7 days", value: "7" },
-  { label: "30 days", value: "30" },
-  { label: "90 days", value: "90" },
-  { label: "1 year", value: "365" },
-];
+const CATEGORY_COLORS = ["#496B57", "#6A8C77", "#A9BDA9", "#F29A62", "#7FA08A", "#5B7F69", "#C7D9CC", "#E2A57D", "#849087", "#3D5A49"];
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { recommendations } = useApp();
-  const [range, setRange] = useState("365");
+  const { recommendationDecisions } = useApp();
+  const summary = useApi<EngineSummary>("/api/engine/summary");
+  const toolsRes = useApi<ToolsResponse>("/api/engine/tools");
+  const recsRes = useApi<RecommendationsResponse>("/api/engine/recommendations");
 
-  const totalMonthly = subscriptions.reduce((s, t) => s + t.monthlyCost, 0);
-  const totalAnnual = subscriptions.reduce((s, t) => s + t.annualCost, 0);
-  const totalLicenses = subscriptions.reduce((s, t) => s + t.licensesTotal, 0);
-  const usedLicenses = subscriptions.reduce((s, t) => s + t.licensesUsed, 0);
-  const unusedLicenses = totalLicenses - usedLicenses;
-  const activeUsers = usedLicenses;
-  const upcomingRenewals = renewals.filter((r) => r.daysRemaining <= 45).length;
-  const potentialSavings = 5669;
+  const tools = useMemo(() => toolsRes.data?.tools ?? [], [toolsRes.data]);
+  const primaryError = summary.error ?? toolsRes.error;
+
+  const categorySpend = useMemo(() => {
+    const byCat = new Map<string, number>();
+    for (const t of tools) byCat.set(t.category, (byCat.get(t.category) ?? 0) + t.annual_cost);
+    return [...byCat.entries()]
+      .map(([name, value], i) => ({ name, value, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }))
+      .sort((a, b) => b.value - a.value);
+  }, [tools]);
 
   const usageByTool = useMemo(
     () =>
-      subscriptions
-        .map((s) => ({
-          name: s.name.length > 10 ? s.name.slice(0, 10) + "..." : s.name,
-          fullName: s.name,
-          utilization: percent(s.licensesUsed, s.licensesTotal),
-          active: s.licensesUsed,
-          total: s.licensesTotal,
-          color: s.color,
+      [...tools]
+        .map((t) => ({
+          name: t.tool_name.length > 12 ? t.tool_name.slice(0, 12) + "..." : t.tool_name,
+          fullName: t.tool_name,
+          utilization: Math.round(t.utilization_pct),
         }))
         .sort((a, b) => b.utilization - a.utilization),
-    [],
+    [tools]
   );
 
-  const mostUsed = [...subscriptions]
-    .sort(
-      (a, b) =>
-        (b.licensesUsed / b.licensesTotal) - (a.licensesUsed / a.licensesTotal),
-    )
-    .slice(0, 4);
-  const leastUsed = [...subscriptions]
-    .sort(
-      (a, b) =>
-        (a.licensesUsed / a.licensesTotal) - (b.licensesUsed / b.licensesTotal),
-    )
-    .slice(0, 4);
-  const avgUtil = Math.round(
-    subscriptions.reduce(
-      (s, t) => s + (t.licensesUsed / t.licensesTotal) * 100,
-      0,
-    ) / subscriptions.length,
+  // Seats (assigned/active) aggregated across tools per month — real series
+  // from each tool's monthly[] rather than a fabricated spend trend.
+  const monthlySeats = useMemo(() => {
+    const byMonth = new Map<string, { month: string; active: number; assigned: number }>();
+    for (const t of tools) {
+      for (const m of t.monthly ?? []) {
+        const cur = byMonth.get(m.month) ?? { month: m.month, active: 0, assigned: 0 };
+        cur.active += m.active;
+        cur.assigned += m.assigned;
+        byMonth.set(m.month, cur);
+      }
+    }
+    return [...byMonth.values()];
+  }, [tools]);
+
+  const deptSeats = useMemo(() => {
+    const byDept = new Map<string, { department: string; assigned: number; active: number }>();
+    for (const t of tools) {
+      for (const d of t.departments ?? []) {
+        const cur = byDept.get(d.department) ?? { department: d.department, assigned: 0, active: 0 };
+        cur.assigned += d.assigned;
+        cur.active += d.active;
+        byDept.set(d.department, cur);
+      }
+    }
+    return [...byDept.values()].sort((a, b) => b.assigned - a.assigned);
+  }, [tools]);
+
+  const upcomingRenewals = useMemo(
+    () =>
+      [...tools]
+        .filter((t) => t.renewal_date)
+        .sort((a, b) => (a.days_to_renewal ?? 0) - (b.days_to_renewal ?? 0))
+        .slice(0, 6),
+    [tools]
   );
 
-  const underutilized = subscriptions.filter(
-    (s) => percent(s.licensesUsed, s.licensesTotal) < 60,
-  );
+  const overlapGroups = useMemo(() => {
+    const byCat = new Map<string, typeof tools>();
+    for (const t of tools) {
+      const list = byCat.get(t.category) ?? [];
+      list.push(t);
+      byCat.set(t.category, list);
+    }
+    return [...byCat.entries()]
+      .filter(([, list]) => list.length > 1)
+      .map(([category, list]) => ({
+        category,
+        names: list.map((t) => t.tool_name),
+        combinedAnnual: list.reduce((s, t) => s + t.annual_cost, 0),
+        avgUtil: Math.round(list.reduce((s, t) => s + t.utilization_pct, 0) / list.length),
+        waste: list.reduce((s, t) => s + t.waste_annual, 0),
+      }))
+      .sort((a, b) => b.combinedAnnual - a.combinedAnnual)
+      .slice(0, 3);
+  }, [tools]);
 
-  // Simulate range by slicing spending data (demo)
-  const spendingData = useMemo(() => {
-    if (range === "7")
-      return spendingByMonth.slice(-1).map((m) => ({ ...m, month: "This week" }));
-    if (range === "30") return spendingByMonth.slice(-2);
-    if (range === "90") return spendingByMonth.slice(-3);
-    return spendingByMonth;
-  }, [range]);
+  const pendingRecs = useMemo(() => {
+    const list = recsRes.data?.recommendations ?? [];
+    return list.filter((r) => (recommendationDecisions[r.id] ?? r.status) === "pending").length;
+  }, [recsRes.data, recommendationDecisions]);
 
-  const overlapGroups = [
-    {
-      name: "Project management",
-      tools: ["Jira", "Asana"],
-      departments: ["Engineering", "Marketing", "Operations", "Design"],
-      combinedAnnual: 25200 + 16188,
-      note: "Jira is widely adopted (129 active users). Asana usage is declining (27 active users). Consolidation into Jira is recommended, pending Marketing workflow review.",
-    },
-    {
-      name: "Meetings / communication",
-      tools: ["Zoom", "Microsoft Teams (bundled)"],
-      departments: ["Sales", "Customer Success", "Marketing", "Operations"],
-      combinedAnnual: 28800,
-      note: "Zoom utilization is 51% and internal meetings have shifted to Teams. Keep limited Zoom licenses for external webinars/sales calls.",
-    },
-    {
-      name: "File storage",
-      tools: ["Dropbox Business", "Google Drive (bundled)"],
-      departments: ["Marketing", "Design", "Sales"],
-      combinedAnnual: 18000,
-      note: "Primary storage migrated to Google Drive in 2025-Q2. Dropbox utilization is 37% with residual usage only.",
-    },
-  ];
-
-  const pendingRecs = recommendations.filter((r) => r.status === "pending").length;
-
-  const insights = [
-    // Actionable insights (from Dashboard)
-    {
-      tone: "amber" as const,
-      text: "12 licenses appear underutilized in Zoom (51% utilization) with overlapping Teams coverage.",
-      action: () => navigate("/app/tools/zoom"),
-    },
-    {
-      tone: "amber" as const,
-      text: "Two departments are using software with overlapping functionality: Jira and Asana.",
-      action: () => navigate("/app/tools/jira"),
-    },
-    {
-      tone: "red" as const,
-      text: "Your annual renewal for Zoom is approaching in 9 days ($28,800/yr).",
-      action: () => navigate("/app/renewals"),
-    },
-    {
-      tone: "green" as const,
-      text: "Potential savings of $5,669/mo identified through subscription optimization.",
-      action: () => navigate("/app/recommendations"),
-    },
-    // Advisory insights (from Analytics)
-    {
-      tone: "warn" as const,
-      text: "Zoom has 40%+ unused licenses (59 seats) while Teams already covers internal meetings.",
-    },
-    {
-      tone: "good" as const,
-      text: "GitHub Enterprise is the most efficiently used engineering tool at 96% utilization.",
-    },
-    {
-      tone: "warn" as const,
-      text: "Two project-management tools (Jira and Asana) provide overlapping functionality across 4 departments.",
-    },
-    {
-      tone: "info" as const,
-      text: "A previous Salesforce negotiation (2025-08) achieved a 15% discount - use this as leverage against the proposed 8% uplift.",
-    },
-    {
-      tone: "warn" as const,
-      text: "Notion usage dropped 14% over 6 months following the Confluence rollout in Engineering.",
-    },
-    {
-      tone: "good" as const,
-      text: "Potential savings of $68,028/year identified across 5 optimization opportunities.",
-    },
-  ];
+  const insights = useMemo(() => {
+    const out: { tone: string; text: string; to: string }[] = [];
+    const s = summary.data;
+    if (s) {
+      if (s.potential_savings_annual > 0) {
+        out.push({
+          tone: "good",
+          text: `Potential savings of ${formatCurrency(s.potential_savings_annual)}/yr identified through subscription optimization.`,
+          to: "/app/recommendations",
+        });
+      }
+      if (s.dormant_seats_total > 0) {
+        out.push({
+          tone: "amber",
+          text: `${s.dormant_seats_total} dormant seats across the stack are costing ${formatCurrency(s.total_waste_annual)}/yr.`,
+          to: "/app/tools",
+        });
+      }
+      if (s.leaver_licenses > 0) {
+        out.push({
+          tone: "red",
+          text: `${s.leaver_licenses} licenses are still assigned to people who have left the company — reclaim them.`,
+          to: "/app/employees",
+        });
+      }
+      if (s.renewals_next_60d > 0) {
+        out.push({
+          tone: "amber",
+          text: `${s.renewals_next_60d} tool(s) renew in the next 60 days — review seats and price before they auto-renew.`,
+          to: "/app/renewals",
+        });
+      }
+    }
+    const soonest = [...tools]
+      .filter((t) => t.days_to_renewal !== null && t.days_to_renewal >= 0)
+      .sort((a, b) => (a.days_to_renewal ?? 0) - (b.days_to_renewal ?? 0))[0];
+    if (soonest) {
+      out.push({
+        tone: "red",
+        text: `${soonest.tool_name} renews in ${soonest.days_to_renewal} days (${formatDateShort(soonest.renewal_date)}, ${formatCurrency(soonest.annual_cost)}/yr).`,
+        to: "/app/renewals",
+      });
+    }
+    const worstWaste = [...tools].sort((a, b) => b.waste_annual - a.waste_annual)[0];
+    if (worstWaste && worstWaste.waste_annual > 0) {
+      out.push({
+        tone: "amber",
+        text: `${worstWaste.tool_name} has ${worstWaste.dormant_seats} dormant seats wasting ${formatCurrency(worstWaste.waste_annual)}/yr at ${Math.round(worstWaste.utilization_pct)}% utilization.`,
+        to: `/app/tools/${encodeURIComponent(worstWaste.subscription_id)}`,
+      });
+    }
+    const overList = tools.find((t) => t.price_per_seat_month > t.list_price_per_seat_month && t.list_price_per_seat_month > 0);
+    if (overList) {
+      out.push({
+        tone: "info",
+        text: `${overList.tool_name} is priced above list (${formatCurrency(overList.price_per_seat_month)} vs ${formatCurrency(overList.list_price_per_seat_month)}/seat/mo) — a renegotiation candidate.`,
+        to: `/app/tools/${encodeURIComponent(overList.subscription_id)}`,
+      });
+    }
+    const mostUsed = [...tools].sort((a, b) => b.utilization_pct - a.utilization_pct)[0];
+    if (mostUsed) {
+      out.push({
+        tone: "good",
+        text: `${mostUsed.tool_name} is the most efficiently used tool at ${Math.round(mostUsed.utilization_pct)}% utilization.`,
+        to: `/app/tools/${encodeURIComponent(mostUsed.subscription_id)}`,
+      });
+    }
+    return out.slice(0, 6);
+  }, [summary.data, tools]);
 
   const insightDotColor = (tone: string) => {
     switch (tone) {
@@ -200,79 +231,92 @@ export default function DashboardPage() {
     }
   };
 
-  return (
-    <div className="space-y-8">
-      {/* Filters */}
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <div className="flex rounded-[12px] border border-slate-200/70 bg-white/70 p-1 backdrop-blur-sm">
-          {RANGE_OPTIONS.map((o) => (
-            <button
-              key={o.value}
-              onClick={() => setRange(o.value)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[9px] transition-all duration-200 ${
-                range === o.value
-                  ? "bg-[#496B57] text-white shadow-sm"
-                  : "text-slate-500 hover:text-slate-900 hover:bg-white"
-              }`}
-            >
-              {o.label}
-            </button>
+  if (primaryError && !summary.data && !toolsRes.data) {
+    return (
+      <EmptyState
+        icon={ServerCrash}
+        title="Couldn't load dashboard data"
+        description={`${BACKEND_ERROR_HINT} (${primaryError.message})`}
+      />
+    );
+  }
+
+  if (summary.loading || toolsRes.loading) {
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <SkeletonBlock key={i} className="h-32" />
           ))}
         </div>
+        <SkeletonBlock className="h-80" />
+        <SkeletonBlock className="h-80" />
       </div>
+    );
+  }
+
+  const s = summary.data;
+  const totalAnnual = s?.total_annual_cost ?? tools.reduce((sum, t) => sum + t.annual_cost, 0);
+  const maxDeptAssigned = Math.max(1, ...deptSeats.map((d) => d.assigned));
+
+  return (
+    <div className="space-y-8">
+      <p className="text-xs text-slate-500">
+        Engine snapshot as of {formatDateShort(s?.as_of ?? AS_OF)} · {tools.length} tools
+      </p>
 
       {/* Summary stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-        <StatCard icon={Layers} label="Total Subscriptions" value={String(subscriptions.length)} tone="slate" />
-        <StatCard icon={CreditCard} label="Monthly Spend" value={formatCurrency(totalMonthly)} tone="slate" />
-        <StatCard icon={Wallet} label="Annual Spend" value={formatCurrency(totalAnnual)} tone="slate" />
-        <StatCard icon={Users} label="Active Licenses" value={usedLicenses.toLocaleString()} tone="slate" />
-        <StatCard icon={AlertTriangle} label="Unused Licenses" value={String(unusedLicenses)} tone="amber" />
-        <StatCard icon={CalendarClock} label="Upcoming Renewals" value={String(upcomingRenewals)} tone="amber" />
-        <StatCard icon={TrendingDown} label="Potential Savings" value={formatCurrency(potentialSavings)} tone="green" />
+        <StatCard icon={Layers} label="Total Subscriptions" value={String(s?.tools_count ?? tools.length)} sub="Tools under management" tone="slate" />
+        <StatCard icon={Wallet} label="Annual Spend" value={formatCurrency(totalAnnual)} sub={`${formatCurrency(Math.round(totalAnnual / 12))}/mo run rate`} tone="slate" />
+        <StatCard icon={PiggyBank} label="Potential Savings" value={formatCurrency(s?.potential_savings_annual ?? 0)} sub="Per year, per engine recommendations" tone="green" />
+        <StatCard icon={Trash2} label="Total Waste" value={formatCurrency(s?.total_waste_annual ?? 0)} sub="Unused-seat cost per year" tone="amber" />
+        <StatCard icon={CalendarClock} label="Renewals (next 60d)" value={String(s?.renewals_next_60d ?? upcomingRenewals.filter((t) => (t.days_to_renewal ?? 999) <= 60).length)} sub="Review before auto-renew" tone="amber" />
+        <StatCard icon={AlertTriangle} label="Dormant Seats" value={String(s?.dormant_seats_total ?? tools.reduce((sum, t) => sum + t.dormant_seats, 0))} sub="Assigned but inactive (latest 3 mo)" tone="amber" />
+        <StatCard icon={UserMinus} label="Leaver Licenses" value={String(s?.leaver_licenses ?? 0)} sub="Licenses held by departed employees" tone="red" />
+        <StatCard icon={CreditCard} label="Pending Recommendations" value={String(pendingRecs)} sub="Awaiting admin decision" tone="slate" />
       </div>
 
       {/* Charts row */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="card p-6 xl:col-span-2">
-          <SectionHeader title="Spending trend" />
+          <SectionHeader title="Active vs assigned seats" subtitle="Aggregated across all tools, per month." />
           <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={spendingData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#DFE7DE" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#849087" }} axisLine={false} tickLine={false} />
-                <YAxis
-                  tick={{ fontSize: 12, fill: "#849087" }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
-                  width={45}
-                />
-                <Tooltip
-                  formatter={(value: number) => formatCurrency(value)}
-                  contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12, boxShadow: "0 8px 24px rgba(15,23,42,0.06)" }}
-                />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="spend" name="Current" stroke="#496B57" strokeWidth={2.2} dot={{ r: 2.5 }} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="previous" name="Previous" stroke="#A9BDA9" strokeWidth={1.8} strokeDasharray="5 5" dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
+            {monthlySeats.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={monthlySeats} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#DFE7DE" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#849087" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 12, fill: "#849087" }} axisLine={false} tickLine={false} width={45} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12, boxShadow: "0 8px 24px rgba(15,23,42,0.06)" }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Line type="monotone" dataKey="assigned" name="Assigned" stroke="#A9BDA9" strokeWidth={1.8} strokeDasharray="5 5" dot={false} />
+                  <Line type="monotone" dataKey="active" name="Active" stroke="#496B57" strokeWidth={2.2} dot={{ r: 2.5 }} activeDot={{ r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-sm text-slate-500">No monthly usage data.</div>
+            )}
           </div>
         </div>
 
         <div className="card p-6">
           <SectionHeader title="Spend by category" />
           <div className="h-64 flex items-center">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={categorySpend} dataKey="value" nameKey="name" innerRadius={68} outerRadius={100} paddingAngle={2} stroke="none">
-                  {categorySpend.map((entry, index) => (
-                    <Cell key={index} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
+            {categorySpend.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={categorySpend} dataKey="value" nameKey="name" innerRadius={68} outerRadius={100} paddingAngle={2} stroke="none">
+                    {categorySpend.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="text-sm text-slate-500">No category spend data.</p>
+            )}
           </div>
           <div className="space-y-2 mt-2">
             {categorySpend.slice(0, 5).map((c) => (
@@ -288,53 +332,57 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <div className="card p-6">
-          <SectionHeader title="License utilization" />
+          <SectionHeader title="License utilization" subtitle="Latest-3-month utilization per tool." />
           <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={usageByTool} margin={{ top: 5, right: 10, left: 0, bottom: 28 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#DFE7DE" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#849087" }} axisLine={false} tickLine={false} interval={0} angle={-25} textAnchor="end" />
-                <YAxis tick={{ fontSize: 12, fill: "#849087" }} axisLine={false} tickLine={false} domain={[0, 100]} tickFormatter={(v) => `${v}%`} width={40} />
-                <Tooltip
-                  formatter={(v: number) => [`${v}%`, "Utilization"]}
-                  labelFormatter={(_: any, payload: any) => payload?.[0]?.payload?.fullName || ""}
-                  contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12 }}
-                />
-                <Bar dataKey="utilization" name="Utilization" radius={[6, 6, 0, 0]} barSize={26}>
-                  {usageByTool.map((entry, index) => (
-                    <Cell
-                      key={index}
-                      fill={entry.utilization >= 75 ? "#496B57" : entry.utilization >= 50 ? "#F29A62" : "#f43f5e"}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            {usageByTool.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={usageByTool} margin={{ top: 5, right: 10, left: 0, bottom: 28 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#DFE7DE" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#849087" }} axisLine={false} tickLine={false} interval={0} angle={-25} textAnchor="end" />
+                  <YAxis tick={{ fontSize: 12, fill: "#849087" }} axisLine={false} tickLine={false} domain={[0, 100]} tickFormatter={(v) => `${v}%`} width={40} />
+                  <Tooltip
+                    formatter={(v: number) => [`${v}%`, "Utilization"]}
+                    labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName || ""}
+                    contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12 }}
+                  />
+                  <Bar dataKey="utilization" name="Utilization" radius={[6, 6, 0, 0]} barSize={22}>
+                    {usageByTool.map((entry) => (
+                      <Cell
+                        key={entry.fullName}
+                        fill={entry.utilization >= 75 ? "#496B57" : entry.utilization >= 50 ? "#F29A62" : "#f43f5e"}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-sm text-slate-500">No utilization data.</div>
+            )}
           </div>
           <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-slate-500">
             <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#496B57]" /> Healthy (75% or more)</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#FBE8D8]0" /> Moderate (50-74%)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#F29A62]" /> Moderate (50-74%)</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Low (&lt;50%)</span>
           </div>
         </div>
 
         <div className="card p-6">
-          <SectionHeader title="Spend by department" />
+          <SectionHeader title="Assigned seats by department" subtitle="Summed across tools (an employee with 3 tools counts 3 times)." />
           <div className="space-y-4">
-            {departmentSpend.map((d) => {
-              const max = Math.max(...departmentSpend.map((x) => x.amount));
-              return (
-                <div key={d.department}>
-                  <div className="flex items-center justify-between text-sm mb-1.5">
-                    <span className="text-slate-600">{d.department}</span>
-                    <span className="font-medium text-slate-900 tabular-nums">{formatCurrency(d.amount)}</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                    <div className="h-full rounded-full bg-[#EDF3EE]0/80" style={{ width: `${(d.amount / max) * 100}%` }} />
-                  </div>
+            {deptSeats.map((d) => (
+              <div key={d.department}>
+                <div className="flex items-center justify-between text-sm mb-1.5">
+                  <span className="text-slate-600">{d.department}</span>
+                  <span className="text-xs text-slate-500">
+                    <span className="font-medium text-slate-900 tabular-nums">{d.active}</span> active / {d.assigned} assigned
+                  </span>
                 </div>
-              );
-            })}
+                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div className="h-full rounded-full bg-[#496B57]/80" style={{ width: `${Math.round((d.active / maxDeptAssigned) * 100)}%` }} />
+                </div>
+              </div>
+            ))}
+            {!deptSeats.length && <p className="text-sm text-slate-500">No department data.</p>}
           </div>
         </div>
       </div>
@@ -365,30 +413,30 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100/80">
-                {renewals.slice(0, 6).map((r) => {
-                  const tone = renewalTone(r.daysRemaining);
-                  return (
-                    <tr
-                      key={r.id}
-                      className="hover:bg-slate-50/70 cursor-pointer transition-colors duration-150"
-                      onClick={() => navigate(`/app/tools/${r.softwareId}`)}
-                    >
-                      <td className="py-3.5 pr-4 font-medium text-slate-900">{r.software}</td>
-                      <td className="py-3.5 pr-4 text-slate-500">{formatDate(r.renewalDate)}</td>
-                      <td className="py-3.5 pr-4 text-slate-700 tabular-nums">
-                        {formatCurrency(r.cost)}<span className="text-slate-400 font-normal">/yr</span>
-                      </td>
-                      <td className="py-3.5 pr-4">
-                        <span className={tone === "red" ? "text-rose-600 font-medium" : tone === "amber" ? "text-[#C96F3A] font-medium" : "text-slate-600"}>
-                          {r.daysRemaining}d
-                        </span>
-                      </td>
-                      <td className="py-3.5">
-                        <StatusBadge status={r.status} />
-                      </td>
-                    </tr>
-                  );
-                })}
+                {upcomingRenewals.map((r) => (
+                  <tr
+                    key={r.subscription_id}
+                    className="hover:bg-slate-50/70 cursor-pointer transition-colors duration-150"
+                    onClick={() => navigate(`/app/tools/${encodeURIComponent(r.subscription_id)}`)}
+                  >
+                    <td className="py-3.5 pr-4 font-medium text-slate-900">{r.tool_name}</td>
+                    <td className="py-3.5 pr-4 text-slate-500">{formatDateShort(r.renewal_date)}</td>
+                    <td className="py-3.5 pr-4 text-slate-700 tabular-nums">
+                      {formatCurrency(r.annual_cost)}<span className="text-slate-400 font-normal">/yr</span>
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <span className={(r.days_to_renewal ?? 999) < 0 ? "text-rose-600 font-medium" : (r.days_to_renewal ?? 999) <= 21 ? "text-rose-600 font-medium" : (r.days_to_renewal ?? 999) <= 45 ? "text-[#C96F3A] font-medium" : "text-slate-600"}>
+                        {r.days_to_renewal === null ? "—" : `${r.days_to_renewal}d`}
+                      </span>
+                    </td>
+                    <td className="py-3.5">
+                      <StatusBadge status={derivedRenewalStatus(r.days_to_renewal)} />
+                    </td>
+                  </tr>
+                ))}
+                {!upcomingRenewals.length && (
+                  <tr><td colSpan={5} className="py-6 text-center text-slate-500">No upcoming renewals.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -396,16 +444,16 @@ export default function DashboardPage() {
 
         <div className="card p-6 xl:col-span-1">
           <div className="flex items-center justify-between gap-3 mb-5">
-            <h2 className="text-[17px] font-semibold text-slate-900 tracking-tight">AI insights</h2>
+            <h2 className="text-[17px] font-semibold text-slate-900 tracking-tight">Engine insights</h2>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#EDF3EE] text-[#496B57] px-2 py-0.5 text-[10px] font-medium ring-1 ring-[#D7E3D5]">
-              <Brain size={11} /> Memory
+              <Brain size={11} /> Live data
             </span>
           </div>
           <div className="space-y-2.5">
-            {insights.slice(0, 6).map((ins, i) => (
+            {insights.map((ins, i) => (
               <button
                 key={i}
-                onClick={ins.action || (() => {})}
+                onClick={() => navigate(ins.to)}
                 className="w-full text-left rounded-[14px] border border-slate-200/60 bg-white/40 p-3.5 hover:bg-white hover:border-slate-300/70 transition-all duration-200"
               >
                 <div className="flex gap-3">
@@ -414,6 +462,7 @@ export default function DashboardPage() {
                 </div>
               </button>
             ))}
+            {!insights.length && <p className="text-sm text-slate-500">No insights right now.</p>}
           </div>
           <button
             onClick={() => navigate("/app/recommendations")}
@@ -424,29 +473,38 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Duplicate Software Detection */}
-      <div className="card p-6">
-        <SectionHeader title="Overlap detection" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {overlapGroups.map((g) => (
-            <div key={g.name} className="rounded-[16px] border border-slate-200/70 bg-white/40 p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-slate-900 text-sm">{g.name}</p>
-                  <p className="text-xs text-slate-500 mt-1">{g.tools.join(" · ")}</p>
+      {/* Overlap by category */}
+      {overlapGroups.length > 0 && (
+        <div className="card p-6">
+          <SectionHeader title="Overlap by category" subtitle="Categories with more than one tool — candidates for consolidation review." />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {overlapGroups.map((g) => (
+              <div key={g.category} className="rounded-[16px] border border-slate-200/70 bg-white/40 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-slate-900 text-sm">{g.category}</p>
+                    <p className="text-xs text-slate-500 mt-1">{g.names.join(" · ")}</p>
+                  </div>
+                  <span className="inline-flex items-center rounded-full bg-[#FBE8D8] text-[#C96F3A] px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ring-[#F6D3BC]/70">
+                    Overlap
+                  </span>
                 </div>
-                <span className="inline-flex items-center rounded-full bg-[#FBE8D8] text-[#C96F3A] px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ring-[#F6D3BC]/70">
-                  Overlap
-                </span>
+                <div className="mt-4 flex items-center justify-between text-xs">
+                  <span className="text-slate-500">Combined annual cost</span>
+                  <span className="text-slate-900 font-semibold tabular-nums">{formatCurrency(g.combinedAnnual)}</span>
+                </div>
+                <div className="mt-1.5 flex items-center justify-between text-xs">
+                  <span className="text-slate-500">Avg utilization · waste/yr</span>
+                  <span className="text-slate-700 tabular-nums">{g.avgUtil}% · {formatCurrency(g.waste)}</span>
+                </div>
               </div>
-              <div className="mt-4 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Combined annual cost</span>
-                <span className="text-slate-900 font-semibold tabular-nums">{formatCurrency(g.combinedAnnual)}</span>
-              </div>
-              <p className="mt-3 text-[12px] text-slate-500 leading-relaxed line-clamp-3">{g.note}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
+      )}
+      <div className="flex items-center gap-2 text-xs text-slate-500">
+        <TrendingDown size={14} className="text-[#6A8C77]" />
+        Figures are computed by the analysis engine as of {formatDateShort(s?.as_of ?? AS_OF)} (latest-3-month utilization).
       </div>
     </div>
   );

@@ -7,3 +7,5 @@ coverage
 .vscode
 *.local
 data-gen/out/*.db
+server/data/
+opencode.json

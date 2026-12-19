@@ -101,16 +101,16 @@ export default function LandingPage() {
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
                   </div>
                   <div className="ml-3 flex-1 rounded-md bg-white border border-slate-200 px-3 py-1 text-[11px] text-slate-400">
-                    app.re-knew.com/dashboard
+                    Example workspace · Northwind demo dataset
                   </div>
                 </div>
                 <div className="p-4 sm:p-5 bg-[#F3F6F1]">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
-                      { label: "Monthly Spend", value: "$35,059", color: "text-slate-900" },
-                      { label: "Active Subs", value: "12", color: "text-slate-900" },
-                      { label: "Unused Licenses", value: "167", color: "text-[#C96F3A]" },
-                      { label: "Potential Savings", value: "$5,669", color: "text-[#496B57]" },
+                      { label: "Monthly Spend", value: "$53,379", color: "text-slate-900" },
+                      { label: "Subscriptions", value: "29", color: "text-slate-900" },
+                      { label: "Dormant Seats", value: "347", color: "text-[#C96F3A]" },
+                      { label: "Savings / yr", value: "$148,394", color: "text-[#496B57]" },
                     ].map((k) => (
                       <div key={k.label} className="bg-white rounded-xl border border-slate-200 p-3">
                         <p className="text-[10px] font-medium text-slate-500 uppercase tracking-wide">{k.label}</p>
@@ -121,14 +121,14 @@ export default function LandingPage() {
                   <div className="mt-4 grid sm:grid-cols-5 gap-4">
                     <div className="sm:col-span-3 bg-white rounded-xl border border-slate-200 p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <p className="text-xs font-semibold text-slate-800">Subscription Spend Trend</p>
-                        <span className="text-[10px] text-slate-400">Last 6 months</span>
+                        <p className="text-xs font-semibold text-slate-800">Seat utilization</p>
+                        <span className="text-[10px] text-slate-400">Latest 3 months</span>
                       </div>
                       <div className="h-36 flex items-end gap-2">
-                        {[62, 68, 72, 74, 73, 75].map((h, i) => (
-                          <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                            <div className="w-full rounded-t-md bg-[#EDF3EE]0/90" style={{ height: `${h}%` }} />
-                            <span className="text-[9px] text-slate-400">{["Jan","Feb","Mar","Apr","May","Jun"][i]}</span>
+                        {([["Okta", 90.5], ["Slack", 88.4], ["Zoom", 85.3], ["Notion", 41], ["Asana", 28.6], ["Webex", 31.3]] as const).map(([n, h]) => (
+                          <div key={n} className="flex-1 h-full flex flex-col justify-end items-center gap-1">
+                            <div className={`w-full rounded-t-md ${h >= 60 ? "bg-[#6A8C77]" : "bg-[#F29A62]"}`} style={{ height: `${h}%` }} title={`${n}: ${h}%`} />
+                            <span className="text-[9px] text-slate-400">{n}</span>
                           </div>
                         ))}
                       </div>
@@ -137,9 +137,9 @@ export default function LandingPage() {
                       <p className="text-xs font-semibold text-slate-800 mb-3">AI Insights</p>
                       <div className="space-y-2.5">
                         {[
-                          { dot: "bg-[#FBE8D8]0", text: "12 Zoom licenses underutilized" },
-                          { dot: "bg-rose-500", text: "Zoom renewal in 9 days" },
-                          { dot: "bg-[#496B57]", text: "$5,669/mo savings identified" },
+                          { dot: "bg-[#F29A62]", text: "Okta priced $2/seat above list" },
+                          { dot: "bg-rose-500", text: "Okta renewal in 27 days" },
+                          { dot: "bg-[#496B57]", text: "5 overlapping tools to consolidate" },
                         ].map((ins, i) => (
                           <div key={i} className="flex items-start gap-2">
                             <span className={`mt-1 h-1.5 w-1.5 rounded-full ${ins.dot} flex-shrink-0`} />
@@ -158,7 +158,7 @@ export default function LandingPage() {
                 <div className="h-9 w-9 rounded-lg bg-[#EDF3EE] text-[#496B57] flex items-center justify-center"><TrendingDown size={18} /></div>
                 <div>
                   <p className="text-xs text-slate-500">Savings identified</p>
-                  <p className="text-sm font-semibold text-slate-900">$68,028 / year</p>
+                  <p className="text-sm font-semibold text-slate-900">$148,394 / year</p>
                 </div>
               </div>
             </div>
@@ -166,10 +166,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Trusted by strip */}
+      {/* Tools we analyze */}
       <section className="border-y border-slate-200 bg-slate-50/70 py-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-xs font-semibold tracking-widest text-slate-400 uppercase mb-5">Built for teams managing modern SaaS stacks</p>
+          <p className="text-center text-xs font-semibold tracking-widest text-slate-400 uppercase mb-5">Analyzes the tools you already pay for</p>
           <div className="flex flex-wrap justify-center items-center gap-x-10 gap-y-4 text-slate-400 font-semibold tracking-tight">
             {["Slack", "Salesforce", "GitHub", "Figma", "Notion", "HubSpot", "Zoom"].map(n => (
               <span key={n} className="text-sm sm:text-base">{n}</span>

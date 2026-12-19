@@ -24,5 +24,12 @@ export const config = {
   groqApiKey: process.env.GROQ_API_KEY || "",
   groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
   hindsightApiKey: process.env.HINDSIGHT_API_KEY || "",
-  dbPath: path.join(SERVER_ROOT, "..", "data-gen", "out", "reknew.db"),
+  hindsightBank: process.env.HINDSIGHT_BANK || "northwind",
+  hindsightBaseUrl: process.env.HINDSIGHT_BASE_URL || "https://api.hindsight.ai",
+  dbPath: process.env.DATASET_DB_PATH || path.join(SERVER_ROOT, "..", "data-gen", "out", "reknew.db"),
+  appDbPath: process.env.APP_DB_PATH || path.join(SERVER_ROOT, "data", "app.db"),
+  distPath: path.join(SERVER_ROOT, "..", "dist"),
+  production: process.env.NODE_ENV === "production" || process.argv.includes("--production"),
+  /** Comma-separated origins allowed to call the API cross-origin (default: same-origin only). */
+  corsOrigins: (process.env.CORS_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
 };

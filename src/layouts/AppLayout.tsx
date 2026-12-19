@@ -1,18 +1,19 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, Bot, Building2, AppWindow, BarChart3, BellRing, Sparkles, FileText, Settings,
+  LayoutDashboard, Bot, Building2, Users, AppWindow, BarChart3, BellRing, Sparkles, FileText, Settings,
   Search, Bell, ChevronDown, LogOut, Menu, X, UserCircle
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Logo } from "../components/Logo";
 import { Avatar, cn } from "../components/ui";
 import { useApp } from "../context/AppContext";
-import { alerts } from "../data/sampleData";
+import { AS_OF, useApi, type AlertsResponse } from "../lib/api";
 
 const nav = [
   { to: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/app/assistant", label: "AI Assistant", icon: Bot },
   { to: "/app/company", label: "Company Profile", icon: Building2 },
+  { to: "/app/employees", label: "Employees", icon: Users },
   { to: "/app/tools", label: "Software Tools", icon: AppWindow },
   { to: "/app/analytics", label: "Analytics & Insights", icon: BarChart3 },
   { to: "/app/renewals", label: "Renewals & Alerts", icon: BellRing },
@@ -37,7 +38,9 @@ export default function AppLayout() {
     return "Dashboard";
   }, [location.pathname]);
 
-  const today = new Date("2026-06-19T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const today = new Date(AS_OF + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const alertsRes = useApi<AlertsResponse>("/api/engine/alerts");
+  const alerts = alertsRes.data?.alerts ?? [];
   const unread = alerts.filter(a => a.severity !== "info").length;
 
   const handleSearch = (e: React.FormEvent) => {
@@ -49,6 +52,7 @@ export default function AppLayout() {
     else if (q.includes("recommend")) navigate("/app/recommendations");
     else if (q.includes("analytic") || q.includes("spend")) navigate("/app/analytics");
     else if (q.includes("company") || q.includes("profile")) navigate("/app/company");
+    else if (q.includes("employee") || q.includes("people") || q.includes("staff")) navigate("/app/employees");
     else if (q.includes("setting")) navigate("/app/settings");
     else if (q.includes("assistant") || q.includes("chat")) navigate("/app/assistant");
     else navigate("/app/tools?q=" + encodeURIComponent(search.trim()));
@@ -78,6 +82,9 @@ export default function AppLayout() {
               <>
                 <Icon size={18} strokeWidth={1.8} className={cn("transition-colors duration-200", isActive ? "text-[#496B57]" : "text-[#849087] group-hover:text-[#496B57]")} />
                 <span className="flex-1 truncate">{item.label}</span>
+                {item.label === "Employees" && (
+                  <span className="inline-flex items-center rounded-full bg-[#FBE8D8] text-[#C96F3A] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ring-1 ring-inset ring-[#F6D3BC]">Admin</span>
+                )}
                 {item.label === "Renewals & Alerts" && unread > 0 && (
                   <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F29A62] px-1.5 text-[10px] font-semibold text-white">{unread}</span>
                 )}
@@ -108,7 +115,7 @@ export default function AppLayout() {
             <button onClick={() => { navigate("/app/settings"); onNavigate?.(); }} className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-slate-200/70 bg-white/70 px-2 py-2 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-colors duration-200">
               <UserCircle size={14} strokeWidth={1.8} /> Account
             </button>
-            <button onClick={() => { logout(); navigate("/"); }} className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-slate-200/70 bg-white/70 px-2 py-2 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-colors duration-200">
+            <button onClick={() => { void logout().finally(() => navigate("/")); }} className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-slate-200/70 bg-white/70 px-2 py-2 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-colors duration-200">
               <LogOut size={14} strokeWidth={1.8} /> Logout
             </button>
           </div>
@@ -146,7 +153,7 @@ export default function AppLayout() {
               <Menu size={20} />
             </button>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-900 truncate">Welcome back, Admin</p>
+              <p className="text-sm font-semibold text-slate-900 truncate">Welcome back{admin.name ? `, ${admin.name.split(" ")[0]}` : ""}</p>
               <p className="text-[11px] text-slate-500 truncate hidden sm:block">{today}</p>
             </div>
 
@@ -176,10 +183,13 @@ export default function AppLayout() {
                     <span className="text-xs text-slate-500">{unread} active</span>
                   </div>
                   <div className="max-h-80 overflow-auto">
-                    {alerts.slice(0, 5).map(a => (
-                      <button key={a.id} onClick={() => { navigate("/app/renewals"); setNotifOpen(false); }} className="w-full text-left px-3 py-3 rounded-[12px] hover:bg-slate-50/80 transition-colors duration-200">
+                    {alertsRes.loading && <p className="px-3 py-3 text-xs text-slate-500">Loading alerts…</p>}
+                    {alertsRes.error && <p className="px-3 py-3 text-xs text-rose-600">{alertsRes.error.message}</p>}
+                    {!alertsRes.loading && !alertsRes.error && alerts.length === 0 && <p className="px-3 py-3 text-xs text-slate-500">No active alerts.</p>}
+                    {alerts.slice(0, 6).map(a => (
+                      <button key={a.id} onClick={() => { navigate(`/app/tools/${a.subscription_id}`); setNotifOpen(false); }} className="w-full text-left px-3 py-3 rounded-[12px] hover:bg-slate-50/80 transition-colors duration-200">
                         <div className="flex items-start gap-3">
-                          <span className={cn("mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0", a.severity === "critical" ? "bg-rose-500" : a.severity === "warning" ? "bg-[#FBE8D8]0" : "bg-sky-500")} />
+                          <span className={cn("mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0", a.severity === "critical" ? "bg-rose-500" : a.severity === "warning" ? "bg-[#F29A62]" : "bg-sky-500")} />
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-slate-800 truncate">{a.title}</p>
                             <p className="text-xs text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">{a.description}</p>
@@ -212,7 +222,7 @@ export default function AppLayout() {
                     <Settings size={16} className="text-slate-400" /> Settings
                   </button>
                   <div className="border-t border-slate-100/80 mt-1 pt-1">
-                    <button onClick={() => { logout(); navigate("/"); }} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-rose-600 hover:bg-rose-50/70 rounded-[10px] transition-colors duration-200">
+                    <button onClick={() => { void logout().finally(() => navigate("/")); }} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-rose-600 hover:bg-rose-50/70 rounded-[10px] transition-colors duration-200">
                       <LogOut size={16} /> Log out
                     </button>
                   </div>

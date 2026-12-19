@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Send, Paperclip, Sparkles, Bot, User, Brain, Clock, Trash2, Plus, X, FileText, ChevronRight } from "lucide-react";
-import { Button, cn, formatCurrency } from "../components/ui";
-import { subscriptions, renewals, recommendations } from "../data/sampleData";
+import { Button, cn } from "../components/ui";
+import { useApp } from "../context/AppContext";
 import type { ChatMessage } from "../data/types";
 
 const suggestedPrompts = [
@@ -16,173 +16,29 @@ const suggestedPrompts = [
 function makeId() { return Math.random().toString(36).slice(2, 10); }
 const nowTime = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
-function buildResponse(prompt: string): ChatMessage {
-  const p = prompt.toLowerCase();
-  const totalMonthly = subscriptions.reduce((s, t) => s + t.monthlyCost, 0);
-  const totalAnnual = subscriptions.reduce((s, t) => s + t.annualCost, 0);
-  const unused = subscriptions.reduce((s, t) => s + (t.licensesTotal - t.licensesUsed), 0);
+interface Memory { text: string; timestamp?: string }
 
-  // Underutilized
-  if (p.includes("underutil") || p.includes("unused") || p.includes("low usage")) {
-    const under = subscriptions
-      .map(s => ({ ...s, util: Math.round((s.licensesUsed / s.licensesTotal) * 100), unused: s.licensesTotal - s.licensesUsed }))
-      .filter(s => s.util < 70)
-      .sort((a, b) => a.util - b.util);
-    return {
-      id: makeId(), role: "assistant", timestamp: nowTime(), kind: "analysis",
-      content: `I found ${under.length} tools with utilization below 70%. These represent the biggest right-sizing opportunities. I also checked historical context: Notion usage dropped after the Confluence rollout (2025-Q3), and Dropbox usage fell after the Google Drive migration (2025-Q2).`,
-      meta: {
-        cards: [
-          { label: "Underutilized tools", value: String(under.length), tone: "warn" },
-          { label: "Unused licenses", value: String(under.reduce((s, t) => s + t.unused, 0)), tone: "warn" },
-          { label: "Est. monthly waste", value: formatCurrency(under.reduce((s, t) => s + t.unused * t.costPerLicense, 0)), tone: "bad" },
-        ],
-        table: {
-          headers: ["Tool", "Active / Total", "Utilization", "Unused seats", "Monthly waste"],
-          rows: under.map(t => [t.name, `${t.licensesUsed}/${t.licensesTotal}`, `${t.util}%`, String(t.unused), formatCurrency(t.unused * t.costPerLicense)]),
-        },
-        actions: ["Review Zoom for consolidation with Teams", "Right-size Notion before July 1 renewal", "Review Grammarly for cancellation"],
-      },
-    };
-  }
-
-  // Renewals
-  if (p.includes("renewal") || p.includes("upcoming") || p.includes("deadline")) {
-    const upcoming = [...renewals].sort((a, b) => a.daysRemaining - b.daysRemaining);
-    return {
-      id: makeId(), role: "assistant", timestamp: nowTime(), kind: "analysis",
-      content: `You have ${upcoming.filter(r => r.daysRemaining <= 45).length} renewals coming up within the next 45 days. The most urgent is Zoom (9 days). Based on memory, Zoom was previously offered a 12% 2-year discount (declined in 2025) and internal meetings have largely moved to Teams.`,
-      meta: {
-        table: {
-          headers: ["Software", "Renewal date", "Cost (annual)", "Days left", "Recommended action"],
-          rows: upcoming.map(r => [r.software, r.renewalDate, formatCurrency(r.cost), String(r.daysRemaining), r.recommendedAction]),
-        },
-        actions: ["Prioritize Zoom decision this week", "Right-size Notion seats before renewal", "Prepare Salesforce negotiation using prior 15% discount context"],
-      },
-    };
-  }
-
-  // Duplicates / overlap
-  if (p.includes("duplicate") || p.includes("overlap") || p.includes("consolidat")) {
-    return {
-      id: makeId(), role: "assistant", timestamp: nowTime(), kind: "analysis",
-      content: "I found two clear overlap areas in your stack. I validated these against current usage data (not just historical notes) before recommending action.",
-      meta: {
-        cards: [
-          { label: "Overlap groups", value: "2", tone: "warn" },
-          { label: "Combined annual cost", value: formatCurrency(16188 + 18000 + 28800), tone: "bad" },
-          { label: "Potential savings", value: "$34,188/yr", tone: "good" },
-        ],
-        table: {
-          headers: ["Overlap group", "Tools", "Departments", "Combined annual cost", "AI assessment"],
-          rows: [
-            ["Project management", "Jira + Asana", "Marketing, Ops, Engineering", formatCurrency(25200 + 16188), "Consolidate into Jira. Asana usage is down 29% in 6 months; Jira already used by Marketing."],
-            ["Meetings / communication", "Zoom + Microsoft Teams (bundled)", "Sales, CS, Ops", formatCurrency(28800) + " (Zoom only)", "Consolidate internal meetings to Teams. Keep limited Zoom licenses for external webinars/sales."],
-            ["File storage", "Dropbox + Google Drive (bundled)", "Marketing, Design, Sales", formatCurrency(18000) + " (Dropbox only)", "Review for cancellation. Migration to Google Drive completed (per Ops note, 2026-05)."],
-          ],
-        },
-        actions: ["Confirm Marketing workflow needs before retiring Asana", "Check for external-webinar dependency before downsizing Zoom", "Verify no legacy Dropbox dependencies before cancellation"],
-      },
-    };
-  }
-
-  // Savings
-  if (p.includes("save") || p.includes("saving") || p.includes("optimi") || p.includes("cost") || p.includes("spend")) {
-    return {
-      id: makeId(), role: "assistant", timestamp: nowTime(), kind: "analysis",
-      content: `Based on current usage, renewal timing, and historical context from memory, I identified an estimated $5,669/month ($68,028/year) in optimization opportunities. These are recommendations only — no changes will be made without your approval.`,
-      meta: {
-        cards: [
-          { label: "Current monthly spend", value: formatCurrency(totalMonthly), tone: "neutral" },
-          { label: "Potential monthly savings", value: "$5,669", tone: "good" },
-          { label: "Potential annual savings", value: "$68,028", tone: "good" },
-        ],
-        table: {
-          headers: ["Opportunity", "Tool", "Action", "Est. annual impact", "Confidence"],
-          rows: [
-            ["Unused seats", "Zoom", "Downgrade to 30 host licenses", "$18,000", "High"],
-            ["Redundant storage", "Dropbox", "Review for cancellation", "$18,000", "High"],
-            ["Overlapping PM tool", "Asana", "Consolidate into Jira", "$16,188", "Medium"],
-            ["Unused seats", "Notion", "Reduce to 100 licenses", "$8,640", "High"],
-            ["Low adoption", "Grammarly", "Review for cancellation / downsize", "$7,200", "Medium"],
-          ],
-        },
-        actions: ["Open AI Recommendations to approve/reject each item", "Prioritize items with renewals in the next 45 days"],
-      },
-    };
-  }
-
-  // Negotiation email
-  if (p.includes("negotiat") || p.includes("email") || p.includes("draft")) {
-    return {
-      id: makeId(), role: "assistant", timestamp: nowTime(), kind: "analysis",
-      content:
-`Here’s a draft negotiation email for **Salesforce** (renewal 2026-09-01). I used memory context: your last negotiation (2025-08-10) secured a 15% multi-year discount, and the vendor has proposed an 8% uplift for the upcoming term.
-
----
-**Subject:** Salesforce Renewal — Pricing Review & Multi-Year Commitment
-
-Hi [Vendor Account Manager Name],
-
-As we approach our Salesforce renewal on **September 1, 2026** (current annual spend: **$108,000**, 60 Enterprise licenses), we’re reviewing our plan for the next term.
-
-Our team continues to see strong value from Salesforce (54/60 active licenses, ~90% utilization across Sales and Customer Success). However, the proposed **8% uplift** is above what we can approve for this cycle.
-
-Given our long-standing partnership and our previous agreement (which included a **15% discount on a 3-year term** in 2025), we’d like to propose:
-1. A **10–12% discount** on the renewal, or maintaining current pricing at minimum.
-2. A **2-year commitment** in exchange for the improved rate.
-3. Confirmation that license count can be adjusted at the renewal true-up.
-
-If helpful, we can schedule a call this week to align on terms before our internal approval deadline.
-
-Best regards,  
-Alex Morgan  
-IT & Operations Administrator, Northwind Technologies
-
----
-*Memory used: 2025-08-10 negotiation (15% multi-year discount), admin note preferring 2-year term for >=12% discount. Please validate current license needs before sending.*`,
-      meta: {
-        actions: ["Copy and customize recipient name", "Confirm license count with Sales before sending", "Review in AI Recommendations"],
-      },
-    };
-  }
-
-  // Default: general analysis
+async function askBackend(message: string): Promise<{ msg: ChatMessage; memories: Memory[] }> {
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const r = await res.json();
   return {
-    id: makeId(), role: "assistant", timestamp: nowTime(), kind: "analysis",
-    content: `Here’s a snapshot of your subscription landscape. I’m using current subscription data plus historical memory (past negotiations, migration notes, and admin decisions) to ground this summary. I only recommend actions that are supported by current evidence.`,
-    meta: {
-      cards: [
-        { label: "Active subscriptions", value: String(subscriptions.length), tone: "neutral" },
-        { label: "Monthly spend", value: formatCurrency(totalMonthly), tone: "neutral" },
-        { label: "Annual spend", value: formatCurrency(totalAnnual), tone: "neutral" },
-        { label: "Unused licenses", value: String(unused), tone: "warn" },
-      ],
-      table: {
-        headers: ["Tool", "Monthly cost", "Utilization", "Renewal", "Status"],
-        rows: [...subscriptions]
-          .sort((a,b) => b.monthlyCost - a.monthlyCost)
-          .slice(0, 6)
-          .map(s => [s.name, formatCurrency(s.monthlyCost), `${Math.round((s.licensesUsed/s.licensesTotal)*100)}%`, s.renewalDate, s.status]),
-      },
-      bullets: [
-        "Highest spend: Salesforce ($9,000/mo), GitHub Enterprise ($4,200/mo), Slack ($3,750/mo).",
-        "Biggest waste risks: Zoom, Dropbox, Grammarly, Notion (low utilization or overlap).",
-        "Nearest renewal: Zoom in 9 days — decision needed before cancellation deadline.",
-        "Memory note: Salesforce previously received a 15% multi-year discount (2025-08). Use this in the upcoming negotiation.",
-      ],
-      actions: ["Show underutilized tools", "Show upcoming renewals", "How much can we save?"],
-    },
+    msg: { id: makeId(), role: "assistant", timestamp: nowTime(), kind: r.kind, content: r.content, meta: r.meta },
+    memories: r.memories ?? [],
   };
 }
 
-const initialMessages: ChatMessage[] = [
+const greeting = (name: string): ChatMessage[] => [
   {
     id: "m1",
     role: "assistant",
-    timestamp: "9:30 AM",
+    timestamp: nowTime(),
     kind: "text",
-    content: "Hi Alex — I’m RE-KNEW, your intelligent subscription management agent. I can analyze subscriptions, spot waste, track renewals, and draft negotiation messages. I use your company’s subscription history and decisions as memory context, and I’ll always flag when something needs your approval.",
+    content: `Hi${name ? " " + name.split(" ")[0] : ""} — I’m RE-KNEW, your intelligent subscription management agent. I can analyze subscriptions, spot waste, track renewals, and draft negotiation messages. I use your company’s subscription history and decisions as memory context, and I’ll always flag when something needs your approval.`,
     meta: {
       bullets: [
         "Ask me to analyze spend, usage, or renewals.",
@@ -194,7 +50,8 @@ const initialMessages: ChatMessage[] = [
 ];
 
 export default function AssistantPage() {
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  const { admin } = useApp();
+  const [messages, setMessages] = useState<ChatMessage[]>(() => greeting(admin.name));
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [showHistory, setShowHistory] = useState(true);
@@ -202,23 +59,14 @@ export default function AssistantPage() {
   const endRef = useRef<HTMLDivElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const conversations = [
-    { id: "c1", title: "Renewal risk review", time: "Today", active: true },
-    { id: "c2", title: "Q2 cost optimization", time: "Yesterday", active: false },
-    { id: "c3", title: "Salesforce negotiation prep", time: "Jun 12", active: false },
-  ];
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isTyping]);
 
-  const memoryContext = useMemo(() => {
-    // Pull a few relevant memory facts for the side panel
-    return [
-      { label: "Salesforce negotiation (2025-08)", value: "15% multi-year discount secured; admin prefers 2-year term for >=12%." },
-      { label: "Zoom decision (2025-05)", value: "12% 2-year discount offered by vendor; declined due to flexibility concerns." },
-      { label: "Storage migration (2025-Q2)", value: "Primary storage moved to Google Drive; Dropbox kept for legacy archive (migration completed 2026-05)." },
-      { label: "Notion context (2025-Q3)", value: "Engineering migrated to Confluence; Notion usage declined afterward." },
-    ];
-  }, []);
+  const [recalled, setRecalled] = useState<Memory[]>([]);
+  const memoryContext = useMemo(() => recalled.slice(0, 6).map((m) => ({
+    label: m.timestamp ? `Memory · ${m.timestamp.slice(0, 10)}` : "Memory",
+    value: m.text,
+  })), [recalled]);
 
   const send = (text?: string) => {
     const content = (text ?? input).trim();
@@ -236,18 +84,24 @@ export default function AssistantPage() {
     setAttachments([]);
     setIsTyping(true);
 
-    // Simulated AI response
-    setTimeout(() => {
-      let response = buildResponse(content);
-      if (hadAttachments && !content.toLowerCase().includes("negotiat")) {
-        response = {
-          ...response,
-          content: "I received your file(s). In a fully connected environment, I would extract contract terms, renewal dates, pricing, and cancellation clauses and store them in memory. For this demo, here’s an analysis based on your current subscription data:\n\n" + response.content,
-        };
-      }
-      setMessages((m) => [...m, response]);
-      setIsTyping(false);
-    }, 700);
+    const prompt = hadAttachments && !content
+      ? "I uploaded files for analysis. Give an overview of our subscriptions."
+      : content;
+    askBackend(prompt)
+      .then(({ msg, memories }) => {
+        if (hadAttachments) {
+          msg = { ...msg, content: "File parsing isn't connected yet, so this answer uses current subscription data only.\n\n" + msg.content };
+        }
+        setMessages((m) => [...m, msg]);
+        setRecalled(memories);
+      })
+      .catch(() => {
+        setMessages((m) => [...m, {
+          id: makeId(), role: "assistant", timestamp: nowTime(), kind: "text",
+          content: "I can't reach the RE-KNEW backend. Start it with: cd server && npm run dev",
+        }]);
+      })
+      .finally(() => setIsTyping(false));
   };
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -286,16 +140,19 @@ export default function AssistantPage() {
         {/* History panel */}
         <div className={cn("lg:col-span-3 card p-4 flex flex-col", !showHistory && "hidden lg:flex")}>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-slate-900">Conversation history</h3>
+            <h3 className="text-sm font-semibold text-slate-900">This session</h3>
             <button onClick={clearConversation} className="p-1.5 rounded-md text-slate-400 hover:text-[#496B57] hover:bg-[#EDF3EE]" title="New conversation">
               <Plus size={16} />
             </button>
           </div>
           <div className="space-y-1">
-            {conversations.map(c => (
-              <button key={c.id} className={cn("w-full text-left rounded-lg px-3 py-2.5 transition-colors", c.active ? "bg-[#EDF3EE] border border-[#DFEAE2]" : "hover:bg-slate-50 border border-transparent")}>
-                <p className={cn("text-sm font-medium truncate", c.active ? "text-[#3D5A49]" : "text-slate-800")}>{c.title}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{c.time}</p>
+            {messages.filter((m) => m.role === "user").length === 0 && (
+              <p className="text-xs text-slate-500 px-1">Questions you ask in this session appear here.</p>
+            )}
+            {messages.filter((m) => m.role === "user").slice(-8).reverse().map((m) => (
+              <button key={m.id} onClick={() => setInput(m.content)} className="w-full text-left rounded-lg px-3 py-2 hover:bg-slate-50 border border-transparent transition-colors" title="Ask again">
+                <p className="text-sm text-slate-800 truncate">{m.content}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{m.timestamp}</p>
               </button>
             ))}
           </div>
@@ -303,6 +160,9 @@ export default function AssistantPage() {
           <div className="mt-5 pt-4 border-t border-slate-200">
             <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5"><Brain size={13} /> Memory context</h4>
             <div className="space-y-3">
+              {memoryContext.length === 0 && (
+                <p className="text-xs text-slate-500">Ask a question to see the history RE-KNEW recalls from memory.</p>
+              )}
               {memoryContext.map((m, i) => (
                 <div key={i} className="text-xs">
                   <p className="font-medium text-slate-700">{m.label}</p>
