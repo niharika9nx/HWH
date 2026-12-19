@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Bot, Building2, Users, AppWindow, BellRing, Sparkles, FileText, Settings,
   Search, Bell, ChevronDown, LogOut, Menu, X, UserCircle
 } from "lucide-react";
-import { useState, useMemo, useLayoutEffect } from "react";
+import { useState, useMemo } from "react";
 import { Logo } from "../components/Logo";
 import { Avatar, cn } from "../components/ui";
 import { useApp } from "../context/AppContext";
@@ -30,12 +30,6 @@ export default function AppLayout() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [search, setSearch] = useState("");
-
-  useLayoutEffect(() => {
-    if (location.pathname !== "/app/assistant") {
-      window.scrollTo(0, 0);
-    }
-  }, [location.pathname]);
 
   const pageTitle = useMemo(() => {
     const found = nav.find(n => location.pathname.startsWith(n.to));
@@ -184,7 +178,7 @@ export default function AppLayout() {
                 {unread > 0 && <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#F29A62] ring-2 ring-white/80" />}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 card p-2 z-30 animate-fade-in">
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 card !bg-white !backdrop-blur-none p-2 z-30 animate-fade-in">
                   <div className="px-3 py-2.5 flex items-center justify-between">
                     <p className="text-sm font-semibold text-slate-900">Notifications</p>
                     <span className="text-xs text-slate-500">{unread} active</span>

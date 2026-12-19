@@ -1,5 +1,5 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import { ReactNode } from "react";
+import { useLayoutEffect, ReactNode } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useApp } from "./context/AppContext";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
@@ -21,6 +21,17 @@ function Splash() {
   return <div className="min-h-screen flex items-center justify-center bg-[#F3F6F1] text-sm text-slate-500">Loading…</div>;
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
 function Protected({ children }: { children: ReactNode }) {
   const { isAuthenticated, authChecked } = useApp();
   if (!authChecked) return <Splash />;
@@ -37,27 +48,30 @@ function PublicOnly({ children }: { children: ReactNode }) {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<PublicOnly><LandingPage /></PublicOnly>} />
-      <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
-      <Route path="/signup" element={<PublicOnly><SignupPage /></PublicOnly>} />
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<PublicOnly><LandingPage /></PublicOnly>} />
+        <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
+        <Route path="/signup" element={<PublicOnly><SignupPage /></PublicOnly>} />
 
-      <Route path="/app" element={<Protected><AppLayout /></Protected>}>
-        <Route index element={<Navigate to="/app/dashboard" replace />} />
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="assistant" element={<AssistantPage />} />
-        <Route path="company" element={<CompanyPage />} />
-        <Route path="employees" element={<EmployeesPage />} />
-        <Route path="employees/:id" element={<EmployeeDetailPage />} />
-        <Route path="tools" element={<ToolsPage />} />
-        <Route path="tools/:id" element={<ToolDetailPage />} />
-        <Route path="renewals" element={<RenewalsPage />} />
-        <Route path="recommendations" element={<RecommendationsPage />} />
-        <Route path="reports" element={<ReportsPage />} />
-        <Route path="settings" element={<SettingsPage />} />
-      </Route>
+        <Route path="/app" element={<Protected><AppLayout /></Protected>}>
+          <Route index element={<Navigate to="/app/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="assistant" element={<AssistantPage />} />
+          <Route path="company" element={<CompanyPage />} />
+          <Route path="employees" element={<EmployeesPage />} />
+          <Route path="employees/:id" element={<EmployeeDetailPage />} />
+          <Route path="tools" element={<ToolsPage />} />
+          <Route path="tools/:id" element={<ToolDetailPage />} />
+          <Route path="renewals" element={<RenewalsPage />} />
+          <Route path="recommendations" element={<RecommendationsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
