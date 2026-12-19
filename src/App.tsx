@@ -51,7 +51,6 @@ export default function App() {
         <Route path="employees/:id" element={<EmployeeDetailPage />} />
         <Route path="tools" element={<ToolsPage />} />
         <Route path="tools/:id" element={<ToolDetailPage />} />
-        <Route path="analytics" element={<DashboardPage />} />
         <Route path="renewals" element={<RenewalsPage />} />
         <Route path="recommendations" element={<RecommendationsPage />} />
         <Route path="reports" element={<ReportsPage />} />

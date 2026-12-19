@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, Bot, Building2, Users, AppWindow, BarChart3, BellRing, Sparkles, FileText, Settings,
+  LayoutDashboard, Bot, Building2, Users, AppWindow, BellRing, Sparkles, FileText, Settings,
   Search, Bell, ChevronDown, LogOut, Menu, X, UserCircle
 } from "lucide-react";
 import { useState, useMemo } from "react";
@@ -15,7 +15,6 @@ const nav = [
   { to: "/app/company", label: "Company Profile", icon: Building2 },
   { to: "/app/employees", label: "Employees", icon: Users },
   { to: "/app/tools", label: "Software Tools", icon: AppWindow },
-  { to: "/app/analytics", label: "Analytics & Insights", icon: BarChart3 },
   { to: "/app/renewals", label: "Renewals & Alerts", icon: BellRing },
   { to: "/app/recommendations", label: "AI Recommendations", icon: Sparkles },
   { to: "/app/reports", label: "Reports", icon: FileText },
@@ -52,7 +51,6 @@ export default function AppLayout() {
     if (q.includes("renew")) navigate("/app/renewals");
     else if (q.includes("report")) navigate("/app/reports");
     else if (q.includes("recommend")) navigate("/app/recommendations");
-    else if (q.includes("analytic") || q.includes("spend")) navigate("/app/analytics");
     else if (q.includes("company") || q.includes("profile")) navigate("/app/company");
     else if (q.includes("employee") || q.includes("people") || q.includes("staff")) navigate("/app/employees");
     else if (q.includes("setting")) navigate("/app/settings");

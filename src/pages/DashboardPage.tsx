@@ -8,8 +8,6 @@ import {
   CalendarClock,
   Layers,
   ArrowRight,
-  Sparkles,
-  Brain,
   Trash2,
   UserMinus,
   PiggyBank,
@@ -144,92 +142,6 @@ export default function DashboardPage() {
     return list.filter((r) => (recommendationDecisions[r.id] ?? r.status) === "pending").length;
   }, [recsRes.data, recommendationDecisions]);
 
-  const insights = useMemo(() => {
-    const out: { tone: string; text: string; to: string }[] = [];
-    const s = summary.data;
-    if (s) {
-      if (s.potential_savings_annual > 0) {
-        out.push({
-          tone: "good",
-          text: `Potential savings of ${formatCurrency(s.potential_savings_annual)}/yr identified through subscription optimization.`,
-          to: "/app/recommendations",
-        });
-      }
-      if (s.dormant_seats_total > 0) {
-        out.push({
-          tone: "amber",
-          text: `${s.dormant_seats_total} dormant seats across the stack are costing ${formatCurrency(s.total_waste_annual)}/yr.`,
-          to: "/app/tools",
-        });
-      }
-      if (s.leaver_licenses > 0) {
-        out.push({
-          tone: "red",
-          text: `${s.leaver_licenses} licenses are still assigned to people who have left the company — reclaim them.`,
-          to: "/app/employees",
-        });
-      }
-      if (s.renewals_next_60d > 0) {
-        out.push({
-          tone: "amber",
-          text: `${s.renewals_next_60d} tool(s) renew in the next 60 days — review seats and price before they auto-renew.`,
-          to: "/app/renewals",
-        });
-      }
-    }
-    const soonest = [...tools]
-      .filter((t) => t.days_to_renewal !== null && t.days_to_renewal >= 0)
-      .sort((a, b) => (a.days_to_renewal ?? 0) - (b.days_to_renewal ?? 0))[0];
-    if (soonest) {
-      out.push({
-        tone: "red",
-        text: `${soonest.tool_name} renews in ${soonest.days_to_renewal} days (${formatDateShort(soonest.renewal_date)}, ${formatCurrency(soonest.annual_cost)}/yr).`,
-        to: "/app/renewals",
-      });
-    }
-    const worstWaste = [...tools].sort((a, b) => b.waste_annual - a.waste_annual)[0];
-    if (worstWaste && worstWaste.waste_annual > 0) {
-      out.push({
-        tone: "amber",
-        text: `${worstWaste.tool_name} has ${worstWaste.dormant_seats} dormant seats wasting ${formatCurrency(worstWaste.waste_annual)}/yr at ${Math.round(worstWaste.utilization_pct)}% utilization.`,
-        to: `/app/tools/${encodeURIComponent(worstWaste.subscription_id)}`,
-      });
-    }
-    const overList = tools.find((t) => t.price_per_seat_month > t.list_price_per_seat_month && t.list_price_per_seat_month > 0);
-    if (overList) {
-      out.push({
-        tone: "info",
-        text: `${overList.tool_name} is priced above list (${formatCurrency(overList.price_per_seat_month)} vs ${formatCurrency(overList.list_price_per_seat_month)}/seat/mo) — a renegotiation candidate.`,
-        to: `/app/tools/${encodeURIComponent(overList.subscription_id)}`,
-      });
-    }
-    const mostUsed = [...tools].sort((a, b) => b.utilization_pct - a.utilization_pct)[0];
-    if (mostUsed) {
-      out.push({
-        tone: "good",
-        text: `${mostUsed.tool_name} is the most efficiently used tool at ${Math.round(mostUsed.utilization_pct)}% utilization.`,
-        to: `/app/tools/${encodeURIComponent(mostUsed.subscription_id)}`,
-      });
-    }
-    return out.slice(0, 6);
-  }, [summary.data, tools]);
-
-  const insightDotColor = (tone: string) => {
-    switch (tone) {
-      case "green":
-      case "good":
-        return "bg-[#496B57]";
-      case "amber":
-      case "warn":
-        return "bg-[#F29A62]";
-      case "red":
-        return "bg-rose-500";
-      case "info":
-        return "bg-sky-500";
-      default:
-        return "bg-slate-500";
-    }
-  };
 
   if (primaryError && !summary.data && !toolsRes.data) {
     return (
@@ -387,9 +299,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Renewals + Insights */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="card p-6 xl:col-span-2">
+      {/* Upcoming renewals */}
+      <div className="grid grid-cols-1 gap-6">
+        <div className="card p-6">
           <SectionHeader
             title="Upcoming renewals"
             action={
@@ -442,35 +354,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="card p-6 xl:col-span-1">
-          <div className="flex items-center justify-between gap-3 mb-5">
-            <h2 className="text-[17px] font-semibold text-slate-900 tracking-tight">Engine insights</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#EDF3EE] text-[#496B57] px-2 py-0.5 text-[10px] font-medium ring-1 ring-[#D7E3D5]">
-              <Brain size={11} /> Live data
-            </span>
-          </div>
-          <div className="space-y-2.5">
-            {insights.map((ins, i) => (
-              <button
-                key={i}
-                onClick={() => navigate(ins.to)}
-                className="w-full text-left rounded-[14px] border border-slate-200/60 bg-white/40 p-3.5 hover:bg-white hover:border-slate-300/70 transition-all duration-200"
-              >
-                <div className="flex gap-3">
-                  <span className={`mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0 ${insightDotColor(ins.tone)}`} />
-                  <p className="text-[13px] text-slate-600 leading-relaxed">{ins.text}</p>
-                </div>
-              </button>
-            ))}
-            {!insights.length && <p className="text-sm text-slate-500">No insights right now.</p>}
-          </div>
-          <button
-            onClick={() => navigate("/app/recommendations")}
-            className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#EDF3EE]/70 text-[#3D5A49] px-4 py-2.5 text-sm font-medium hover:bg-[#DFEAE2]/70 transition-colors duration-200"
-          >
-            <Sparkles size={15} /> {pendingRecs} pending recommendations
-          </button>
-        </div>
       </div>
 
       {/* Overlap by category */}
