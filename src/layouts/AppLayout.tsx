@@ -40,6 +40,8 @@ export default function AppLayout() {
 
   const today = new Date(AS_OF + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   const alertsRes = useApi<AlertsResponse>("/api/engine/alerts");
+  const health = useApi<{ db: string; groqConfigured: boolean; hindsightConfigured: boolean }>("/health");
+  const healthOk = !!health.data && health.data.db === "connected" && health.data.groqConfigured && health.data.hindsightConfigured;
   const alerts = alertsRes.data?.alerts ?? [];
   const unread = alerts.filter(a => a.severity !== "info").length;
 
@@ -258,7 +260,7 @@ export default function AppLayout() {
 
         <footer className="px-6 lg:px-10 py-5 border-t border-slate-200/60 bg-white/30 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
           <span>© 2026 RE-KNEW. All rights reserved.</span>
-          <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#496B57]"></span> All systems operational</span>
+          <span className="flex items-center gap-2"><span className={cn("h-1.5 w-1.5 rounded-full", !health.data ? "bg-slate-300" : healthOk ? "bg-[#496B57]" : "bg-[#F29A62]")}></span> {!health.data ? (health.error ? "Server unreachable" : "Checking status…") : healthOk ? "All systems operational" : "Running with reduced AI features"}</span>
         </footer>
       </div>
 

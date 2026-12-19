@@ -31,5 +31,9 @@ export const config = {
   distPath: path.join(SERVER_ROOT, "..", "dist"),
   production: process.env.NODE_ENV === "production" || process.argv.includes("--production"),
   /** Comma-separated origins allowed to call the API cross-origin (default: same-origin only). */
+  /** Signup is open only until the first admin exists, unless ALLOW_SIGNUP=true. */
+  allowSignup: process.env.ALLOW_SIGNUP === "true",
+  /** Built-in testing account. Set DEMO_ACCOUNT=false to disable it in a real deployment. */
+  demoAccount: process.env.DEMO_ACCOUNT !== "false",
   corsOrigins: (process.env.CORS_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
 };

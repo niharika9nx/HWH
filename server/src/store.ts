@@ -66,6 +66,10 @@ export function saveDecision(store: Store, recId: string, decision: string, note
   ).run(recId, decision, note, userId, retained ? 1 : 0);
 }
 
+export function markRetained(store: Store, recId: string) {
+  try { store.prepare(`UPDATE decisions SET retained = 1 WHERE recommendation_id = ?`).run(recId); } catch { /* store closed */ }
+}
+
 export function getProfile(store: Store) {
   return store.prepare(`SELECT email, phone, website, address FROM company_profile WHERE id = 1`).get() as
     { email: string; phone: string; website: string; address: string };

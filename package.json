@@ -7,10 +7,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && npm --prefix server run typecheck",
     "gen": "npm --prefix data-gen run gen",
     "validate": "npm --prefix data-gen run validate",
-    "load": "npm --prefix data-gen run load"
+    "load": "npm --prefix data-gen run load",
+    "test": "npm --prefix server test",
+    "test:e2e": "node e2e/app.e2e.mjs",
+    "start": "npm run build && npm --prefix server start",
+    "server": "npm --prefix server run dev"
   },
   "dependencies": {
     "@phosphor-icons/web": "^2.1.2",

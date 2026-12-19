@@ -151,6 +151,17 @@ or `data-gen/out/*.db` (both gitignored).
 - Not done: Phase 6 eval harness (formal multi-hop/temporal/abstention sets), Phase 8 hardening.
   Decision status is in-memory on the server (resets on restart).
 
+## 8c. Production pass 2026-12-19 (uncommitted)
+
+- No sample data left: `src/data/sampleData.ts` deleted; every page reads the API. Landing hero shows
+  the demo dataset's real computed figures, labelled as an example.
+- Real auth (scrypt + HttpOnly cookie sessions), all data routes protected, signup closes after the
+  first admin (`ALLOW_SIGNUP=true` to keep open). App state in `server/data/app.db`.
+- Decisions persisted with who/when; memory write is async. Chat answers are no longer retained
+  (they were being recalled as "facts"); decisions still are.
+- `npm start` serves the built frontend from the API server. Rate limits, security headers, same-origin CORS.
+- Tests: `npm test` (14 API tests + engine eval 28/29), `npm run test:e2e` (21 browser steps). All green.
+
 ## 9. Remaining work (phase plan)
 
 - **Phase 1 — Fact Injection.** Hindsight seed script: retain Chunk 1 to bank

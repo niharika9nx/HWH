@@ -9,10 +9,10 @@ import {
 } from "./engine.js";
 import { chat, retainDecision } from "./chat.js";
 import {
-  clearCookie, createSession, destroySession, hashPassword, rateLimiter, readCookie, sessionCookie,
+  DEMO_EMAIL, DEMO_PASSWORD, clearCookie, createSession, destroySession, hashPassword, rateLimiter, readCookie, sessionCookie,
   sessionUser, validEmail, verifyPassword,
 } from "./auth.js";
-import { getDecisions, getProfile, publicUser, saveDecision, updateProfile, type Store, type User } from "./store.js";
+import { getDecisions, getProfile, markRetained, publicUser, saveDecision, updateProfile, type Store, type User } from "./store.js";
 
 class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -105,6 +105,8 @@ export function createApp({ db, store, serveStatic = config.production, log = tr
     if (seg[1] === "auth") {
       if (method === "POST" && seg[2] === "signup") {
         if (!loginLimit(ip(req))) throw new HttpError(429, "too many attempts — try again in a minute");
+        const hasUsers = Boolean(store.prepare(`SELECT 1 FROM users LIMIT 1`).get());
+        if (hasUsers && !config.allowSignup) throw new HttpError(403, "registration is closed — ask your workspace admin for an account");
         const b = await readJson(req);
         const email = str(b.email, 254).toLowerCase(), name = str(b.name, 120), password = typeof b.password === "string" ? b.password : "";
         if (!validEmail(email)) throw new HttpError(400, "enter a valid email address");
@@ -131,6 +133,13 @@ export function createApp({ db, store, serveStatic = config.production, log = tr
         const t = readCookie(req);
         if (t) destroySession(store, t);
         return send(req, res, 200, { ok: true }, { "Set-Cookie": clearCookie(secure) });
+      }
+      if (method === "GET" && seg[2] === "config") {
+        const hasUsers = Boolean(store.prepare(`SELECT 1 FROM users LIMIT 1`).get());
+        return send(req, res, 200, {
+          signup_open: !hasUsers || config.allowSignup,
+          demo_account: config.demoAccount ? { email: DEMO_EMAIL, password: DEMO_PASSWORD } : null,
+        });
       }
       if (method === "GET" && seg[2] === "me") {
         const user = sessionUser(store, req);
@@ -224,10 +233,12 @@ export function createApp({ db, store, serveStatic = config.production, log = tr
       const b = await readJson(req);
       if (b.decision !== "approved" && b.decision !== "rejected") throw new HttpError(400, "decision must be approved or rejected");
       const note = str(b.note, 500) || null;
-      const out = await retainDecision(d, seg[2], b.decision, user.name, note ?? undefined);
+      const out = retainDecision(d, seg[2], b.decision, user.name, note ?? undefined);
       if (!out) throw new HttpError(404, "unknown recommendation");
-      saveDecision(store, seg[2], b.decision, note, user.id, out.retained);
-      return ok({ ok: true, recommendation: seg[2], decision: b.decision, retained: out.retained });
+      saveDecision(store, seg[2], b.decision, note, user.id, false);
+      // Memory write happens in the background; the decision is already durable locally.
+      void out.retained.then((ok) => { if (ok) markRetained(store, seg[2]); });
+      return ok({ ok: true, recommendation: seg[2], decision: b.decision });
     }
 
     throw new HttpError(404, "not found");

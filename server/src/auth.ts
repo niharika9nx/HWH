@@ -76,3 +76,15 @@ export function rateLimiter(limit: number, windowMs: number) {
     return h.n <= limit;
   };
 }
+
+/** Testing account so the app can be tried without signing up. */
+export const DEMO_EMAIL = "admin@gmail.com";
+export const DEMO_PASSWORD = "admin123";
+
+/** Creates the testing account if it is missing (never overwrites an existing one). */
+export function seedDemoAccount(store: Store): boolean {
+  if (store.prepare(`SELECT 1 FROM users WHERE email = ?`).get(DEMO_EMAIL)) return false;
+  store.prepare(`INSERT INTO users (email, name, title, phone, password_hash) VALUES (?, ?, ?, ?, ?)`)
+    .run(DEMO_EMAIL, "Demo Admin", "IT & Operations Administrator", "", hashPassword(DEMO_PASSWORD));
+  return true;
+}

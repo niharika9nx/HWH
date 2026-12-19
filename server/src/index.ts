@@ -3,9 +3,11 @@ import { config } from "./env.js";
 import { openDb } from "./db.js";
 import { openStore } from "./store.js";
 import { createApp } from "./app.js";
+import { DEMO_EMAIL, seedDemoAccount } from "./auth.js";
 
 const db = openDb();
 const store = openStore();
+if (config.demoAccount && seedDemoAccount(store)) console.log(`  created testing account ${DEMO_EMAIL}`);
 const server = createApp({ db, store });
 
 server.listen(config.port, () => {

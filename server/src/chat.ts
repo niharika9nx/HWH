@@ -210,7 +210,14 @@ export async function chat(db: Db, message: string): Promise<ChatReply> {
   let memoryState: ChatReply["source"]["memory"] = "unavailable";
   try {
     const hits = await recall(message, { budget: "mid", maxTokens: 2048 });
-    memories = hits.filter((h) => h.context !== "noise").slice(0, 8).map((h) => ({ text: h.text, timestamp: h.timestamp }));
+    // Only company history: never noise, and never the assistant's own past answers
+    // (recalling those would let earlier replies masquerade as facts).
+    const seen = new Set<string>();
+    memories = hits
+      .filter((h) => h.context !== "noise" && h.context !== "chat" && !/^(RE-KNEW|The assistant|Admin asked)\b/i.test(h.text))
+      .filter((h) => { const k = h.text.trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+      .slice(0, 8)
+      .map((h) => ({ text: h.text, timestamp: h.timestamp }));
     memoryState = "hindsight";
   } catch { /* memory optional — deterministic path still answers */ }
 
@@ -243,20 +250,16 @@ export async function chat(db: Db, message: string): Promise<ChatReply> {
     reply.source.note = `LLM unavailable: ${String(e).slice(0, 120)}`;
   }
 
-  // Learning loop: keep the exchange as dated history (fire and forget).
-  if (memoryState === "hindsight") {
-    retain([{ content: `Admin asked: "${message}". RE-KNEW answered: ${reply.content.slice(0, 600)}`, timestamp: new Date().toISOString(), context: "chat" }])
-      .catch(() => {});
-  }
   return reply;
 }
 
-export async function retainDecision(db: Db, recId: string, decision: "approved" | "rejected", by: string, note?: string) {
+/** Builds the decision memory; the returned promise resolves to whether Hindsight stored it. */
+export function retainDecision(db: Db, recId: string, decision: "approved" | "rejected", by: string, note?: string) {
   const r = recommendations(db).find((x) => x.id === recId);
   if (!r) return null;
   const content = `On ${new Date().toISOString().slice(0, 10)} ${by} ${decision} the recommendation to ${r.category} ${r.tool_name}` +
     (r.annual_savings ? ` (estimated ${money(r.annual_savings)} a year)` : "") + (note ? `. Note: ${note}` : ".");
-  let retained = false;
-  try { await retain([{ content, timestamp: new Date().toISOString(), context: "decision", metadata: { subscription_id: r.subscription_id, decision } }]); retained = true; } catch { /* stored locally regardless */ }
+  const retained = retain([{ content, timestamp: new Date().toISOString(), context: "decision", metadata: { subscription_id: r.subscription_id, decision } }])
+    .then(() => true, () => false);
   return { recommendation: r, retained };
 }

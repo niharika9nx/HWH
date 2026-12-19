@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { apiFetch } from "../lib/api";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { Logo } from "../components/Logo";
@@ -12,6 +13,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
+  const [demo, setDemo] = useState<{ email: string; password: string } | null>(null);
+  useEffect(() => {
+    apiFetch<{ demo_account: { email: string; password: string } | null }>("/api/auth/config")
+      .then((c) => setDemo(c.demo_account)).catch(() => {});
+  }, []);
   const [loading, setLoading] = useState(false);
 
   const onSubmit = (e: React.FormEvent) => {
@@ -65,6 +71,12 @@ export default function LoginPage() {
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome back</h2>
             <p className="mt-2 text-sm text-slate-500">Log in to your workspace.</p>
 
+            {demo && (
+              <div className="mt-6 rounded-lg border border-[#C7D9CC] bg-[#EDF3EE] px-3 py-2.5 text-sm text-[#3D5A49] flex items-center justify-between gap-3">
+                <span>Testing account: <strong>{demo.email}</strong> / <strong>{demo.password}</strong></span>
+                <button type="button" onClick={() => { setEmail(demo.email); setPassword(demo.password); setError(""); }} className="text-xs font-semibold underline whitespace-nowrap">Use it</button>
+              </div>
+            )}
             <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Email address</label>

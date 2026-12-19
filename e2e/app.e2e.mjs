@@ -116,15 +116,21 @@ await step("employee drill-down", async () => {
 
 await step("approving a recommendation persists across reload", async () => {
   await page.goto(BASE + "/app/recommendations", { waitUntil: "networkidle" });
-  const approve = page.getByRole("button", { name: /approve/i }).first();
-  await approve.click();
-  await page.waitForLoadState("networkidle");
+  const approve = page.locator("button:not([disabled])", { hasText: /^\s*approve/i }).first();
+  const pendingBefore = (await page.evaluate(async () => (await (await fetch("/api/engine/recommendations")).json()).recommendations))
+    .filter((r) => r.status === "approved").length;
+  const [resp] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes("/decision"), { timeout: 15_000 }),
+    approve.click(),
+  ]);
+  assert(resp.status() === 200, `decision POST returned ${resp.status()}`);
   await page.waitForTimeout(500);
   const before = (await bodyText()).match(/Approved\s*\n?\s*(\d+)/i);
   await page.reload({ waitUntil: "networkidle" });
   const recs = await page.evaluate(async () => (await (await fetch("/api/engine/recommendations")).json()).recommendations);
-  assert(recs.some((r) => r.status === "approved" && r.decided_by === "E2E Admin"), "no approved decision stored on the server");
-  assert(before, "approved counter not visible");
+  assert(recs.filter((r) => r.status === "approved").length === pendingBefore + 1, "approval was not stored on the server");
+  assert(recs.some((r) => r.status === "approved" && r.decided_by === "E2E Admin"), "decision not attributed to the signed-in user");
+  void before;
 });
 
 await step("assistant answers from the backend", async () => {

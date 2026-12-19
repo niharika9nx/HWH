@@ -48,6 +48,10 @@ test("data endpoints require a session", async () => {
   assert.equal((await call("POST", "/api/chat", { message: "hi" }, false)).status, 401);
 });
 
+test("signup is open before the first account", async () => {
+  assert.equal((await call("GET", "/api/auth/config", undefined, false)).json.signup_open, true);
+});
+
 test("signup validates input", async () => {
   assert.equal((await call("POST", "/api/auth/signup", { email: "bad", name: "A B", password: "longenough" }, false)).status, 400);
   assert.equal((await call("POST", "/api/auth/signup", { email: "a@b.co", name: "A B", password: "short" }, false)).status, 400);
@@ -63,7 +67,9 @@ test("signup, session, login, logout", async () => {
   cookie = setCookie.split(";")[0];
 
   assert.equal((await call("GET", "/api/auth/me")).json.user.name, "Test Admin");
-  assert.equal((await call("POST", "/api/auth/signup", { email: "admin@example.com", name: "Dup", password: "correct horse" }, false)).status, 409);
+  const second = await call("POST", "/api/auth/signup", { email: "other@example.com", name: "Other", password: "correct horse" }, false);
+  assert.equal(second.status, 403, "registration closes once the first admin exists");
+  assert.equal((await call("GET", "/api/auth/config", undefined, false)).json.signup_open, false);
   assert.equal((await call("POST", "/api/auth/login", { email: "admin@example.com", password: "wrong pass" }, false)).status, 401);
 
   const l = await call("POST", "/api/auth/login", { email: "ADMIN@example.com", password: "correct horse" }, false);
@@ -151,6 +157,16 @@ test("chat falls back to data-only answers without LLM/memory", async () => {
   assert.equal(r.json.source.llm, "fallback");
   assert.ok(r.json.meta.table.rows.length > 0);
   assert.equal((await call("POST", "/api/chat", { message: "" })).status, 400);
+});
+
+test("demo account seeding is idempotent and logs in", async () => {
+  const { openStore } = await import("../src/store.js");
+  const { seedDemoAccount, verifyPassword, DEMO_EMAIL, DEMO_PASSWORD } = await import("../src/auth.js");
+  const s = openStore(":memory:");
+  assert.equal(seedDemoAccount(s), true);
+  assert.equal(seedDemoAccount(s), false, "second run must not duplicate or reset it");
+  const row = s.prepare(`SELECT * FROM users WHERE email = ?`).get(DEMO_EMAIL) as any;
+  assert.ok(verifyPassword(DEMO_PASSWORD, row.password_hash));
 });
 
 test("rejects bad bodies", async () => {

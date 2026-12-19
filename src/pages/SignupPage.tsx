@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { apiFetch } from "../lib/api";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Logo } from "../components/Logo";
@@ -13,6 +14,10 @@ export default function SignupPage() {
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [signupOpen, setSignupOpen] = useState(true);
+  useEffect(() => {
+    apiFetch<{ signup_open: boolean }>("/api/auth/config").then((c) => setSignupOpen(c.signup_open)).catch(() => {});
+  }, []);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
@@ -69,6 +74,11 @@ export default function SignupPage() {
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Create your account</h2>
             <p className="mt-2 text-sm text-slate-500">Start managing subscriptions smarter with RE-KNEW.</p>
 
+            {!signupOpen && (
+              <div role="alert" className="mt-6 rounded-lg bg-[#FBE8D8] border border-[#F6D3BC] px-3 py-2 text-sm text-[#8A4A24]">
+                Registration is closed for this workspace. Ask your admin for an account, or <Link to="/login" className="font-medium underline">log in</Link>.
+              </div>
+            )}
             <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Full name</label>
@@ -104,7 +114,7 @@ export default function SignupPage() {
 
               {error && <div className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700">{error}</div>}
 
-              <Button type="submit" className="w-full py-2.5" disabled={loading}>
+              <Button type="submit" className="w-full py-2.5" disabled={loading || !signupOpen}>
                 {loading ? "Creating account..." : "Create account"} {!loading && <ArrowRight size={16} />}
               </Button>
             </form>
