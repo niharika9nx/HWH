@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, Bot, Building2, AppWindow, BarChart3, BellRing, Sparkles, FileText, Settings,
+  LayoutDashboard, Bot, Building2, AppWindow, BellRing, Sparkles, FileText, Settings,
   Search, Bell, ChevronDown, LogOut, Menu, X, UserCircle
 } from "lucide-react";
 import { useState, useMemo } from "react";
@@ -14,7 +14,6 @@ const nav = [
   { to: "/app/assistant", label: "AI Assistant", icon: Bot },
   { to: "/app/company", label: "Company Profile", icon: Building2 },
   { to: "/app/tools", label: "Software Tools", icon: AppWindow },
-  { to: "/app/analytics", label: "Analytics & Insights", icon: BarChart3 },
   { to: "/app/renewals", label: "Renewals & Alerts", icon: BellRing },
   { to: "/app/recommendations", label: "AI Recommendations", icon: Sparkles },
   { to: "/app/reports", label: "Reports", icon: FileText },
@@ -48,7 +47,7 @@ export default function AppLayout() {
     if (q.includes("renew")) navigate("/app/renewals");
     else if (q.includes("report")) navigate("/app/reports");
     else if (q.includes("recommend") || q.includes("ai")) navigate("/app/recommendations");
-    else if (q.includes("analytic") || q.includes("spend")) navigate("/app/analytics");
+    else if (q.includes("analytic") || q.includes("spend")) navigate("/app/dashboard");
     else if (q.includes("company") || q.includes("profile")) navigate("/app/company");
     else if (q.includes("setting")) navigate("/app/settings");
     else if (q.includes("assistant") || q.includes("chat")) navigate("/app/assistant");
@@ -248,7 +247,6 @@ export default function AppLayout() {
                 {pageTitle === "Company Profile" && "Manage administrator and company details used across your workspace."}
                 {pageTitle === "Software Tools" && "Browse, filter, and manage all software subscriptions across your organization."}
                 {pageTitle === "Software Details" && "Detailed subscription, usage, and AI analysis for this tool."}
-                {pageTitle === "Analytics & Insights" && "Understand spend, utilization, and optimization opportunities across your stack."}
                 {pageTitle === "Renewals & Alerts" && "Track upcoming renewals, deadlines, and critical subscription alerts."}
                 {pageTitle === "AI Recommendations" && "Review AI-generated recommendations. All actions require administrator approval."}
                 {pageTitle === "Reports" && "Generate and export subscription, usage, and optimization reports."}

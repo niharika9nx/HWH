@@ -10,7 +10,6 @@ import AssistantPage from "./pages/AssistantPage";
 import CompanyPage from "./pages/CompanyPage";
 import ToolsPage from "./pages/ToolsPage";
 import ToolDetailPage from "./pages/ToolDetailPage";
-import AnalyticsPage from "./pages/AnalyticsPage";
 import RenewalsPage from "./pages/RenewalsPage";
 import RecommendationsPage from "./pages/RecommendationsPage";
 import ReportsPage from "./pages/ReportsPage";
@@ -42,7 +41,6 @@ export default function App() {
         <Route path="company" element={<CompanyPage />} />
         <Route path="tools" element={<ToolsPage />} />
         <Route path="tools/:id" element={<ToolDetailPage />} />
-        <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="renewals" element={<RenewalsPage />} />
         <Route path="recommendations" element={<RecommendationsPage />} />
         <Route path="reports" element={<ReportsPage />} />
