@@ -69,17 +69,17 @@ export default function AppLayout() {
               cn(
                 "group flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[13px] font-medium transition-all duration-200",
                 isActive
-                  ? "bg-indigo-50/90 text-indigo-700 shadow-[inset_0_0_0_1px_rgba(99,102,241,0.10)]"
-                  : "text-slate-500 hover:bg-white/70 hover:text-slate-900"
+                  ? "bg-[#D7E3D5]/80 text-[#263B31] shadow-[inset_0_0_0_1px_rgba(73,107,87,0.12)]"
+                  : "text-[#5F6F66] hover:bg-white/70 hover:text-[#263B31]"
               )
             }
           >
             {({ isActive }) => (
               <>
-                <Icon size={18} strokeWidth={1.8} className={cn("transition-colors duration-200", isActive ? "text-indigo-600" : "text-slate-400 group-hover:text-slate-600")} />
+                <Icon size={18} strokeWidth={1.8} className={cn("transition-colors duration-200", isActive ? "text-[#496B57]" : "text-[#849087] group-hover:text-[#496B57]")} />
                 <span className="flex-1 truncate">{item.label}</span>
                 {item.label === "Renewals & Alerts" && unread > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500/90 px-1.5 text-[10px] font-semibold text-white">{unread}</span>
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F29A62] px-1.5 text-[10px] font-semibold text-white">{unread}</span>
                 )}
               </>
             )}
@@ -90,13 +90,13 @@ export default function AppLayout() {
   );
 
   const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => (
-    <div className="flex h-full flex-col bg-white/70 backdrop-blur-xl border-r border-slate-200/70">
-      <div className="flex h-[72px] items-center gap-3 px-6 border-b border-slate-200/60">
+    <div className="flex h-full flex-col bg-white/75 backdrop-blur-xl border-r border-[#DFE7DE]">
+      <div className="flex h-[72px] items-center gap-3 px-6 border-b border-[#DFE7DE]">
         <Logo size="sm" />
       </div>
       <NavItems onClick={onNavigate} />
-      <div className="border-t border-slate-200/60 p-4">
-        <div className="rounded-[16px] bg-white/60 border border-slate-200/70 p-3.5 backdrop-blur-sm">
+      <div className="border-t border-[#DFE7DE] p-4">
+        <div className="rounded-[16px] bg-white/65 border border-[#DFE7DE] p-3.5 backdrop-blur-sm">
           <div className="flex items-center gap-3">
             <Avatar name={admin.name} />
             <div className="min-w-0 flex-1">
@@ -118,7 +118,7 @@ export default function AppLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f5f7fa] text-slate-900">
+    <div className="min-h-screen bg-[#F3F6F1] text-slate-900">
       {/* Desktop sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-[280px] lg:flex-col z-30">
         <SidebarContent />
@@ -140,7 +140,7 @@ export default function AppLayout() {
       {/* Main */}
       <div className="lg:pl-[280px] min-h-screen flex flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-20 bg-white/60 backdrop-blur-xl border-b border-slate-200/60">
+        <header className="sticky top-0 z-20 bg-white/70 backdrop-blur-xl border-b border-[#DFE7DE]">
           <div className="flex h-[72px] items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900 hover:bg-white/70 rounded-[10px] transition-colors duration-200" aria-label="Open menu">
               <Menu size={20} />
@@ -159,7 +159,7 @@ export default function AppLayout() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search tools, pages, renewals..."
-                  className="w-full rounded-[12px] border border-slate-200/70 bg-white/60 pl-10 pr-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400 focus:bg-white/90 transition-all duration-200"
+                  className="w-full rounded-[12px] border border-slate-200/70 bg-white/60 pl-10 pr-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/15 focus:border-[#496B57] focus:bg-white/90 transition-all duration-200"
                 />
               </div>
             </form>
@@ -167,7 +167,7 @@ export default function AppLayout() {
             <div className="relative">
               <button onClick={() => { setNotifOpen(v => !v); setProfileOpen(false); }} className="relative p-2.5 text-slate-500 hover:text-slate-900 hover:bg-white/70 rounded-[12px] transition-colors duration-200" aria-label="Notifications">
                 <Bell size={20} strokeWidth={1.8} />
-                {unread > 0 && <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white/80" />}
+                {unread > 0 && <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#F29A62] ring-2 ring-white/80" />}
               </button>
               {notifOpen && (
                 <div className="absolute right-0 mt-2 w-80 sm:w-96 card p-2 z-30 animate-fade-in">
@@ -179,7 +179,7 @@ export default function AppLayout() {
                     {alerts.slice(0, 5).map(a => (
                       <button key={a.id} onClick={() => { navigate("/app/renewals"); setNotifOpen(false); }} className="w-full text-left px-3 py-3 rounded-[12px] hover:bg-slate-50/80 transition-colors duration-200">
                         <div className="flex items-start gap-3">
-                          <span className={cn("mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0", a.severity === "critical" ? "bg-rose-500" : a.severity === "warning" ? "bg-amber-500" : "bg-sky-500")} />
+                          <span className={cn("mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0", a.severity === "critical" ? "bg-rose-500" : a.severity === "warning" ? "bg-[#FBE8D8]0" : "bg-sky-500")} />
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-slate-800 truncate">{a.title}</p>
                             <p className="text-xs text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">{a.description}</p>
@@ -188,7 +188,7 @@ export default function AppLayout() {
                       </button>
                     ))}
                   </div>
-                  <button onClick={() => { navigate("/app/renewals"); setNotifOpen(false); }} className="w-full mt-1 px-3 py-2.5 text-sm font-medium text-indigo-600 hover:bg-indigo-50/70 rounded-[12px] transition-colors duration-200">View all alerts</button>
+                  <button onClick={() => { navigate("/app/renewals"); setNotifOpen(false); }} className="w-full mt-1 px-3 py-2.5 text-sm font-medium text-[#496B57] hover:bg-[#EDF3EE] rounded-[12px] transition-colors duration-200">View all alerts</button>
                 </div>
               )}
             </div>
@@ -229,7 +229,7 @@ export default function AppLayout() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search..."
-                  className="w-full rounded-[12px] border border-slate-200/70 bg-white/60 pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-400 transition-all duration-200"
+                  className="w-full rounded-[12px] border border-slate-200/70 bg-white/60 pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#496B57]/15 focus:border-[#496B57] transition-all duration-200"
                 />
               </div>
             </form>
@@ -248,7 +248,7 @@ export default function AppLayout() {
 
         <footer className="px-6 lg:px-10 py-5 border-t border-slate-200/60 bg-white/30 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
           <span>© 2026 RE-KNEW. All rights reserved.</span>
-          <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> All systems operational</span>
+          <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#496B57]"></span> All systems operational</span>
         </footer>
       </div>
 

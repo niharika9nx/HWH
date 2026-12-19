@@ -150,10 +150,10 @@ export default function ToolsPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-slate-900 font-medium">{s.licensesUsed}</span>
                           <span className="text-slate-400">/</span>
-                          <span className={unused > 0 ? "text-amber-600" : "text-slate-500"}>{unused} unused</span>
+                          <span className={unused > 0 ? "text-[#C96F3A]" : "text-slate-500"}>{unused} unused</span>
                         </div>
                         <div className="mt-1.5 h-1.5 w-28 rounded-full bg-slate-100 overflow-hidden">
-                          <div className={`h-full rounded-full ${util >= 75 ? "bg-emerald-500" : util >= 50 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${util}%` }} />
+                          <div className={`h-full rounded-full ${util >= 75 ? "bg-[#496B57]" : util >= 50 ? "bg-[#FBE8D8]0" : "bg-rose-500"}`} style={{ width: `${util}%` }} />
                         </div>
                       </td>
                       <td className="py-3.5 px-4 font-medium text-slate-900">{formatCurrency(s.monthlyCost)}</td>

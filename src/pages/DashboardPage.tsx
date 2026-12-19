@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CreditCard,
@@ -187,10 +187,10 @@ export default function DashboardPage() {
     switch (tone) {
       case "green":
       case "good":
-        return "bg-emerald-500";
+        return "bg-[#496B57]";
       case "amber":
       case "warn":
-        return "bg-amber-500";
+        return "bg-[#F29A62]";
       case "red":
         return "bg-rose-500";
       case "info":
@@ -211,7 +211,7 @@ export default function DashboardPage() {
               onClick={() => setRange(o.value)}
               className={`px-3 py-1.5 text-xs font-medium rounded-[9px] transition-all duration-200 ${
                 range === o.value
-                  ? "bg-indigo-600 text-white shadow-sm"
+                  ? "bg-[#496B57] text-white shadow-sm"
                   : "text-slate-500 hover:text-slate-900 hover:bg-white"
               }`}
             >
@@ -239,10 +239,10 @@ export default function DashboardPage() {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={spendingData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e7eaf0" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DFE7DE" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#849087" }} axisLine={false} tickLine={false} />
                 <YAxis
-                  tick={{ fontSize: 12, fill: "#64748b" }}
+                  tick={{ fontSize: 12, fill: "#849087" }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
@@ -250,11 +250,11 @@ export default function DashboardPage() {
                 />
                 <Tooltip
                   formatter={(value: number) => formatCurrency(value)}
-                  contentStyle={{ borderRadius: 12, border: "1px solid #e7eaf0", fontSize: 12, boxShadow: "0 8px 24px rgba(15,23,42,0.06)" }}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12, boxShadow: "0 8px 24px rgba(15,23,42,0.06)" }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="spend" name="Current" stroke="#4f46e5" strokeWidth={2.2} dot={{ r: 2.5 }} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="previous" name="Previous" stroke="#a3b0c2" strokeWidth={1.8} strokeDasharray="5 5" dot={false} />
+                <Line type="monotone" dataKey="spend" name="Current" stroke="#496B57" strokeWidth={2.2} dot={{ r: 2.5 }} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="previous" name="Previous" stroke="#A9BDA9" strokeWidth={1.8} strokeDasharray="5 5" dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -270,7 +270,7 @@ export default function DashboardPage() {
                     <Cell key={index} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: 12, border: "1px solid #e7eaf0", fontSize: 12 }} />
+                <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -292,19 +292,19 @@ export default function DashboardPage() {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={usageByTool} margin={{ top: 5, right: 10, left: 0, bottom: 28 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e7eaf0" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} axisLine={false} tickLine={false} interval={0} angle={-25} textAnchor="end" />
-                <YAxis tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} domain={[0, 100]} tickFormatter={(v) => `${v}%`} width={40} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DFE7DE" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#849087" }} axisLine={false} tickLine={false} interval={0} angle={-25} textAnchor="end" />
+                <YAxis tick={{ fontSize: 12, fill: "#849087" }} axisLine={false} tickLine={false} domain={[0, 100]} tickFormatter={(v) => `${v}%`} width={40} />
                 <Tooltip
                   formatter={(v: number) => [`${v}%`, "Utilization"]}
                   labelFormatter={(_: any, payload: any) => payload?.[0]?.payload?.fullName || ""}
-                  contentStyle={{ borderRadius: 12, border: "1px solid #e7eaf0", fontSize: 12 }}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12 }}
                 />
                 <Bar dataKey="utilization" name="Utilization" radius={[6, 6, 0, 0]} barSize={26}>
                   {usageByTool.map((entry, index) => (
                     <Cell
                       key={index}
-                      fill={entry.utilization >= 75 ? "#10b981" : entry.utilization >= 50 ? "#f59e0b" : "#f43f5e"}
+                      fill={entry.utilization >= 75 ? "#496B57" : entry.utilization >= 50 ? "#F29A62" : "#f43f5e"}
                     />
                   ))}
                 </Bar>
@@ -312,8 +312,8 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
           <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-slate-500">
-            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Healthy (75% or more)</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Moderate (50-74%)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#496B57]" /> Healthy (75% or more)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#FBE8D8]0" /> Moderate (50-74%)</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Low (&lt;50%)</span>
           </div>
         </div>
@@ -330,7 +330,7 @@ export default function DashboardPage() {
                     <span className="font-medium text-slate-900 tabular-nums">{formatCurrency(d.amount)}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                    <div className="h-full rounded-full bg-indigo-500/80" style={{ width: `${(d.amount / max) * 100}%` }} />
+                    <div className="h-full rounded-full bg-[#EDF3EE]0/80" style={{ width: `${(d.amount / max) * 100}%` }} />
                   </div>
                 </div>
               );
@@ -347,7 +347,7 @@ export default function DashboardPage() {
             action={
               <button
                 onClick={() => navigate("/app/renewals")}
-                className="text-sm font-medium text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1.5 transition-colors duration-200"
+                className="text-sm font-medium text-[#496B57] hover:text-[#3D5A49] inline-flex items-center gap-1.5 transition-colors duration-200"
               >
                 View all <ArrowRight size={14} />
               </button>
@@ -379,7 +379,7 @@ export default function DashboardPage() {
                         {formatCurrency(r.cost)}<span className="text-slate-400 font-normal">/yr</span>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className={tone === "red" ? "text-rose-600 font-medium" : tone === "amber" ? "text-amber-600 font-medium" : "text-slate-600"}>
+                        <span className={tone === "red" ? "text-rose-600 font-medium" : tone === "amber" ? "text-[#C96F3A] font-medium" : "text-slate-600"}>
                           {r.daysRemaining}d
                         </span>
                       </td>
@@ -397,7 +397,7 @@ export default function DashboardPage() {
         <div className="card p-6 xl:col-span-1">
           <div className="flex items-center justify-between gap-3 mb-5">
             <h2 className="text-[17px] font-semibold text-slate-900 tracking-tight">AI insights</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50/80 text-indigo-600 px-2 py-0.5 text-[10px] font-medium ring-1 ring-indigo-100">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#EDF3EE] text-[#496B57] px-2 py-0.5 text-[10px] font-medium ring-1 ring-[#D7E3D5]">
               <Brain size={11} /> Memory
             </span>
           </div>
@@ -417,7 +417,7 @@ export default function DashboardPage() {
           </div>
           <button
             onClick={() => navigate("/app/recommendations")}
-            className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-indigo-50/70 text-indigo-700 px-4 py-2.5 text-sm font-medium hover:bg-indigo-100/70 transition-colors duration-200"
+            className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#EDF3EE]/70 text-[#3D5A49] px-4 py-2.5 text-sm font-medium hover:bg-[#DFEAE2]/70 transition-colors duration-200"
           >
             <Sparkles size={15} /> {pendingRecs} pending recommendations
           </button>
@@ -435,7 +435,7 @@ export default function DashboardPage() {
                   <p className="font-semibold text-slate-900 text-sm">{g.name}</p>
                   <p className="text-xs text-slate-500 mt-1">{g.tools.join(" · ")}</p>
                 </div>
-                <span className="inline-flex items-center rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ring-amber-200/70">
+                <span className="inline-flex items-center rounded-full bg-[#FBE8D8] text-[#C96F3A] px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ring-[#F6D3BC]/70">
                   Overlap
                 </span>
               </div>

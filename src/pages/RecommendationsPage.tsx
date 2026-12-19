@@ -37,8 +37,8 @@ export default function RecommendationsPage() {
   return (
     <div className="space-y-6">
       {/* Banner */}
-      <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 flex flex-col sm:flex-row sm:items-start gap-4">
-        <div className="h-10 w-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
+      <div className="rounded-xl border border-[#C7D9CC] bg-[#EDF3EE]/60 p-4 flex flex-col sm:flex-row sm:items-start gap-4">
+        <div className="h-10 w-10 rounded-lg bg-[#DFEAE2] text-[#3D5A49] flex items-center justify-center flex-shrink-0">
           <ShieldCheck size={20} />
         </div>
         <div className="flex-1">
@@ -46,8 +46,8 @@ export default function RecommendationsPage() {
           <p className="text-sm text-slate-600 mt-1">AI recommendations are advisory. The system will never cancel, renew, or modify a subscription without your explicit approval. Historical context is used for guidance and is validated against current data.</p>
         </div>
         <div className="flex gap-4 text-sm">
-          <div><p className="text-slate-500 text-xs">Pending</p><p className="font-semibold text-amber-600 text-lg">{pending}</p></div>
-          <div><p className="text-slate-500 text-xs">Approved</p><p className="font-semibold text-emerald-600 text-lg">{approved}</p></div>
+          <div><p className="text-slate-500 text-xs">Pending</p><p className="font-semibold text-[#C96F3A] text-lg">{pending}</p></div>
+          <div><p className="text-slate-500 text-xs">Approved</p><p className="font-semibold text-[#496B57] text-lg">{approved}</p></div>
         </div>
       </div>
 
@@ -61,11 +61,11 @@ export default function RecommendationsPage() {
               onClick={() => setFilter(c.key)}
               className={cn(
                 "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium border transition-colors",
-                filter === c.key ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                filter === c.key ? "bg-[#496B57] text-white border-[#496B57]" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
               )}
             >
               {c.label}
-              <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full", filter === c.key ? "bg-indigo-500 text-white" : "bg-slate-100 text-slate-600")}>
+              <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full", filter === c.key ? "bg-[#EDF3EE]0 text-white" : "bg-slate-100 text-slate-600")}>
                 {counts[c.key] || 0}
               </span>
             </button>
@@ -83,7 +83,7 @@ export default function RecommendationsPage() {
                   <h3 className="text-base font-semibold text-slate-900">{r.software}</h3>
                   <StatusBadge status={r.category} />
                   <StatusBadge status={r.status} />
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 ml-1"><Brain size={12} className="text-indigo-500" /> Memory-aware</span>
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 ml-1"><Brain size={12} className="text-[#6A8C77]" /> Memory-aware</span>
                 </div>
                 <p className="text-sm text-slate-800 font-medium">{r.issue}</p>
 
@@ -92,8 +92,8 @@ export default function RecommendationsPage() {
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Supporting evidence (current data)</p>
                     <p className="text-slate-700 leading-relaxed">{r.evidence}</p>
                   </div>
-                  <div className="rounded-lg bg-indigo-50/50 border border-indigo-100 p-3">
-                    <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1.5">Historical context (memory)</p>
+                  <div className="rounded-lg bg-[#EDF3EE]/50 border border-[#DFEAE2] p-3">
+                    <p className="text-xs font-semibold text-[#496B57] uppercase tracking-wider mb-1.5">Historical context (memory)</p>
                     <p className="text-slate-700 leading-relaxed">{r.history}</p>
                   </div>
                 </div>
@@ -102,11 +102,11 @@ export default function RecommendationsPage() {
                   <div><span className="text-slate-500">Recommended action: </span><span className="text-slate-900 font-medium">{r.action}</span></div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-3">
-                  <span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-emerald-200">
+                  <span className="inline-flex items-center rounded-full bg-[#EDF3EE] text-[#3D5A49] px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-[#C7D9CC]">
                     Est. impact: {r.estimatedImpact}
                   </span>
                   <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset",
-                    r.confidence === "High" ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : r.confidence === "Medium" ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-slate-100 text-slate-700 ring-slate-200"
+                    r.confidence === "High" ? "bg-[#EDF3EE] text-[#3D5A49] ring-[#C7D9CC]" : r.confidence === "Medium" ? "bg-[#FBE8D8] text-[#C96F3A] ring-[#F6D3BC]" : "bg-slate-100 text-slate-700 ring-slate-200"
                   )}>
                     Confidence: {r.confidence}
                   </span>
@@ -133,7 +133,7 @@ export default function RecommendationsPage() {
       </div>
 
       <p className="text-xs text-slate-500 flex items-start gap-2">
-        <Sparkles size={14} className="text-indigo-500 mt-0.5 flex-shrink-0" />
+        <Sparkles size={14} className="text-[#6A8C77] mt-0.5 flex-shrink-0" />
         Recommendations are generated from current usage/cost data combined with persistent memory (past negotiations, decisions, and notes). Always validate before acting.
       </p>
     </div>

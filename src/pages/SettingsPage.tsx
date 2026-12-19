@@ -39,15 +39,15 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       {saved && (
-        <div className="fixed top-20 right-6 z-50 card px-4 py-3 text-sm text-emerald-800 shadow-lg border-emerald-200 bg-emerald-50 flex items-center gap-2 animate-fade-in">
-          <CheckCircle2 size={16} className="text-emerald-600" /> Settings saved.
+        <div className="fixed top-20 right-6 z-50 card px-4 py-3 text-sm text-emerald-800 shadow-lg border-[#C7D9CC] bg-[#EDF3EE] flex items-center gap-2 animate-fade-in">
+          <CheckCircle2 size={16} className="text-[#496B57]" /> Settings saved.
         </div>
       )}
 
       {/* Profile */}
       <div className="card p-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><User size={20} /></div>
+          <div className="h-10 w-10 rounded-xl bg-[#EDF3EE] text-[#496B57] flex items-center justify-center"><User size={20} /></div>
           <div>
             <h2 className="text-lg font-semibold text-slate-900">Account settings</h2>
             <p className="text-sm text-slate-500">Manage your administrator profile and workspace identity.</p>
@@ -79,7 +79,7 @@ export default function SettingsPage() {
       {/* Notifications */}
       <div className="card p-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Bell size={20} /></div>
+          <div className="h-10 w-10 rounded-xl bg-[#EDF3EE] text-[#496B57] flex items-center justify-center"><Bell size={20} /></div>
           <div>
             <h2 className="text-lg font-semibold text-slate-900">Notifications</h2>
             <p className="text-sm text-slate-500">Choose what alerts and updates you receive.</p>
@@ -101,7 +101,7 @@ export default function SettingsPage() {
               </div>
               <button
                 onClick={() => toggleNotif(item.key)}
-                className={cn("relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0", notifications[item.key] ? "bg-indigo-600" : "bg-slate-300")}
+                className={cn("relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0", notifications[item.key] ? "bg-[#496B57]" : "bg-slate-300")}
                 aria-pressed={notifications[item.key]}
               >
                 <span className={cn("inline-block h-4 w-4 transform rounded-full bg-white transition-transform", notifications[item.key] ? "translate-x-6" : "translate-x-1")} />
@@ -114,7 +114,7 @@ export default function SettingsPage() {
       {/* Integrations */}
       <div className="card p-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Plug size={20} /></div>
+          <div className="h-10 w-10 rounded-xl bg-[#EDF3EE] text-[#496B57] flex items-center justify-center"><Plug size={20} /></div>
           <div>
             <h2 className="text-lg font-semibold text-slate-900">Integrations</h2>
             <p className="text-sm text-slate-500">Connect tools to sync subscription and usage data.</p>
@@ -131,7 +131,7 @@ export default function SettingsPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-semibold text-slate-900">{int.name}</p>
-                  <span className={cn("text-[10px] font-medium px-2 py-0.5 rounded-full", integrations[int.key] ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" : "bg-slate-100 text-slate-600")}>
+                  <span className={cn("text-[10px] font-medium px-2 py-0.5 rounded-full", integrations[int.key] ? "bg-[#EDF3EE] text-[#3D5A49] ring-1 ring-[#C7D9CC]" : "bg-slate-100 text-slate-600")}>
                     {integrations[int.key] ? "Connected" : "Not connected"}
                   </span>
                 </div>
@@ -149,7 +149,7 @@ export default function SettingsPage() {
       {/* Data & Memory */}
       <div className="card p-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Database size={20} /></div>
+          <div className="h-10 w-10 rounded-xl bg-[#EDF3EE] text-[#496B57] flex items-center justify-center"><Database size={20} /></div>
           <div>
             <h2 className="text-lg font-semibold text-slate-900">AI memory & data</h2>
             <p className="text-sm text-slate-500">How RE-KNEW handles subscription memory and recommendations.</p>
@@ -161,7 +161,7 @@ export default function SettingsPage() {
             <p className="mt-1 text-slate-600 leading-relaxed">The platform is designed to store subscription history, negotiation outcomes, renewal decisions, and feedback in a persistent memory layer. The AI uses this context to make better recommendations while validating against current usage and cost data.</p>
           </div>
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-start gap-3">
-            <Shield size={18} className="text-indigo-600 mt-0.5 flex-shrink-0" />
+            <Shield size={18} className="text-[#496B57] mt-0.5 flex-shrink-0" />
             <div>
               <p className="font-medium text-slate-900">Human-in-the-loop control</p>
               <p className="mt-1 text-slate-600 leading-relaxed">No subscription is cancelled, renewed, downgraded, or modified automatically. All actions require explicit administrator approval.</p>

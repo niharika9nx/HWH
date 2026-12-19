@@ -130,7 +130,7 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed top-20 right-6 z-50 card px-4 py-3 text-sm text-slate-800 shadow-lg border-emerald-200 bg-emerald-50 animate-fade-in">
+        <div className="fixed top-20 right-6 z-50 card px-4 py-3 text-sm text-slate-800 shadow-lg border-[#C7D9CC] bg-[#EDF3EE] animate-fade-in">
           {toast}
         </div>
       )}
@@ -153,7 +153,7 @@ export default function ReportsPage() {
           return (
             <div key={r.id} className="card p-5 flex flex-col">
               <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                <div className="h-10 w-10 rounded-xl bg-[#EDF3EE] text-[#496B57] flex items-center justify-center flex-shrink-0">
                   <Icon size={20} />
                 </div>
                 <div className="min-w-0">
@@ -227,14 +227,14 @@ function buildPrintable(report: ReportDef): string {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body{font-family:'Montserrat',Arial,sans-serif;color:#0f172a;padding:32px;line-height:1.4}
-    h1{font-size:24px;margin:0 0 4px} .muted{color:#64748b;font-size:13px}
+    body{font-family:'Montserrat',Arial,sans-serif;color:#263B31;padding:32px;line-height:1.4}
+    h1{font-size:24px;margin:0 0 4px} .muted{color:#849087;font-size:13px}
     .meta{margin:16px 0 24px;display:flex;gap:24px;flex-wrap:wrap}
-    .pill{background:#f1f5f9;padding:8px 12px;border-radius:8px;font-size:13px}
+    .pill{background:#F3F6F1;padding:8px 12px;border-radius:8px;font-size:13px}
     table{width:100%;border-collapse:collapse;font-size:12px}
-    th,td{padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
-    th{background:#f8fafc;color:#475569;text-transform:uppercase;font-size:10px;letter-spacing:.04em}
-    .footer{margin-top:24px;font-size:11px;color:#64748b}
+    th,td{padding:10px 8px;border-bottom:1px solid #DFE7DE;text-align:left}
+    th{background:#F8FAF7;color:#5F6F66;text-transform:uppercase;font-size:10px;letter-spacing:.04em}
+    .footer{margin-top:24px;font-size:11px;color:#849087}
   </style></head><body>
   <h1>${report.title}</h1>
   <div class="muted">RE-KNEW · Northwind Technologies · Generated 2026-06-19 · ${report.period}</div>

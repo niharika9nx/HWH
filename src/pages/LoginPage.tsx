@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { Logo } from "../components/Logo";
@@ -38,15 +38,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f7fa] flex">
-      <div className="hidden lg:flex lg:w-1/2 bg-[#111a2e] text-white p-12 flex-col justify-between relative overflow-hidden">
+    <div className="min-h-screen bg-[#F3F6F1] flex">
+      <div className="hidden lg:flex lg:w-1/2 bg-[#263B31] text-white p-12 flex-col justify-between relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-20 -right-20 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
+          <div className="absolute -top-20 -right-20 h-80 w-80 rounded-full bg-[#EDF3EE]0/20 blur-3xl" />
           <div className="absolute bottom-0 left-0 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
         </div>
         <Logo light />
         <div className="relative max-w-md">
-          <p className="text-[11px] font-semibold text-indigo-300 uppercase tracking-[0.2em] mb-5">Remember Better. Spend Smarter.</p>
+          <p className="text-[11px] font-semibold text-[#A9BDA9] uppercase tracking-[0.2em] mb-5">Remember Better. Spend Smarter.</p>
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">Intelligent subscription management for modern teams.</h1>
           <p className="mt-5 text-slate-300/90 leading-relaxed">
             Monitor spend, track usage, and act on AI recommendations backed by persistent memory.
@@ -54,7 +54,7 @@ export default function LoginPage() {
           <div className="mt-10 space-y-4">
             {["Real-time subscription visibility", "Usage-aware cost optimization", "Human-approved AI actions"].map(t => (
               <div key={t} className="flex items-center gap-3 text-slate-200">
-                <span className="h-5 w-5 rounded-full bg-indigo-500/25 text-indigo-300 flex items-center justify-center text-[10px]">✓</span>
+                <span className="h-5 w-5 rounded-full bg-[#EDF3EE]0/25 text-[#A9BDA9] flex items-center justify-center text-[10px]">✓</span>
                 <span className="text-sm">{t}</span>
               </div>
             ))}
@@ -89,7 +89,7 @@ export default function LoginPage() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-sm font-medium text-slate-700">Password</label>
-                  <button type="button" onClick={() => alert("Password reset is not configured in this demo. Use the pre-filled credentials to sign in.")} className="text-xs font-medium text-indigo-600 hover:text-indigo-700">Forgot password?</button>
+                  <button type="button" onClick={() => alert("Password reset is not configured in this demo. Use the pre-filled credentials to sign in.")} className="text-xs font-medium text-[#496B57] hover:text-[#3D5A49]">Forgot password?</button>
                 </div>
                 <div className="relative">
                   <Input type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" autoComplete="current-password" className="pr-10" />
@@ -108,7 +108,7 @@ export default function LoginPage() {
 
             <p className="mt-6 text-center text-sm text-slate-500">
               Don&apos;t have an account?{" "}
-              <Link to="/signup" className="font-medium text-indigo-600 hover:text-indigo-700">Sign up</Link>
+              <Link to="/signup" className="font-medium text-[#496B57] hover:text-[#3D5A49]">Sign up</Link>
             </p>
           </div>
         </div>

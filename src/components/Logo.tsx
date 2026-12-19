@@ -5,7 +5,7 @@ export function Logo({ light = false, size = "md" }: { light?: boolean; size?: "
   const name = size === "sm" ? "text-base" : "text-lg";
   return (
     <div className="flex items-center gap-2.5">
-      <div className={cn("relative flex items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm", mark)} aria-hidden="true">
+      <div className={cn("relative flex items-center justify-center rounded-xl bg-[#496B57] text-white shadow-sm", mark)} aria-hidden="true">
         <svg width={size === "sm" ? "16" : "20"} height={size === "sm" ? "16" : "20"} viewBox="0 0 24 24" fill="none" className="drop-shadow-sm">
           <path d="M7 7.5a5 5 0 0 1 8.6-3.46l.9.94" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
           <path d="M17 16.5a5 5 0 0 1-8.6 3.46L7.5 19" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
@@ -16,11 +16,11 @@ export function Logo({ light = false, size = "md" }: { light?: boolean; size?: "
         </svg>
       </div>
       <div className="leading-none">
-        <span className={cn("font-extrabold tracking-tight", name, light ? "text-white" : "text-slate-900")}>
-          RE<span className={light ? "text-indigo-300" : "text-indigo-600"}>-</span>KNEW
+        <span className={cn("font-extrabold tracking-tight", name, light ? "text-white" : "text-[#263B31]")}>
+          RE<span className={light ? "text-[#F29A62]" : "text-[#496B57]"}>-</span>KNEW
         </span>
         {size !== "sm" && (
-          <span className={cn("block text-[10px] font-semibold tracking-[0.18em] mt-1 uppercase", light ? "text-indigo-200/90" : "text-slate-400")}>
+          <span className={cn("block text-[10px] font-semibold tracking-[0.18em] mt-1 uppercase", light ? "text-[#A9BDA9]" : "text-[#849087]")}>
             Remember Better. Spend Smarter.
           </span>
         )}

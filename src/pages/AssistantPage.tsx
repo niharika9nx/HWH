@@ -267,10 +267,10 @@ export default function AssistantPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-emerald-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> RE-KNEW online
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF3EE] text-[#3D5A49] px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-[#C7D9CC]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#496B57]" /> RE-KNEW online
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 text-indigo-700 px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-indigo-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF3EE] text-[#3D5A49] px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-[#C7D9CC]">
             <Brain size={12} /> Persistent memory enabled
           </span>
         </div>
@@ -287,14 +287,14 @@ export default function AssistantPage() {
         <div className={cn("lg:col-span-3 card p-4 flex flex-col", !showHistory && "hidden lg:flex")}>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-slate-900">Conversation history</h3>
-            <button onClick={clearConversation} className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50" title="New conversation">
+            <button onClick={clearConversation} className="p-1.5 rounded-md text-slate-400 hover:text-[#496B57] hover:bg-[#EDF3EE]" title="New conversation">
               <Plus size={16} />
             </button>
           </div>
           <div className="space-y-1">
             {conversations.map(c => (
-              <button key={c.id} className={cn("w-full text-left rounded-lg px-3 py-2.5 transition-colors", c.active ? "bg-indigo-50 border border-indigo-100" : "hover:bg-slate-50 border border-transparent")}>
-                <p className={cn("text-sm font-medium truncate", c.active ? "text-indigo-700" : "text-slate-800")}>{c.title}</p>
+              <button key={c.id} className={cn("w-full text-left rounded-lg px-3 py-2.5 transition-colors", c.active ? "bg-[#EDF3EE] border border-[#DFEAE2]" : "hover:bg-slate-50 border border-transparent")}>
+                <p className={cn("text-sm font-medium truncate", c.active ? "text-[#3D5A49]" : "text-slate-800")}>{c.title}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{c.time}</p>
               </button>
             ))}
@@ -321,12 +321,12 @@ export default function AssistantPage() {
             {messages.map((m) => (
               <div key={m.id} className={cn("flex gap-3", m.role === "user" ? "justify-end" : "justify-start")}>
                 {m.role === "assistant" && (
-                  <div className="h-8 w-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="h-8 w-8 rounded-lg bg-[#496B57] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
                     <Bot size={16} />
                   </div>
                 )}
                 <div className={cn("max-w-[92%] sm:max-w-[80%]", m.role === "user" ? "order-1" : "")}>
-                  <div className={cn("rounded-2xl px-4 py-3 text-sm leading-relaxed", m.role === "user" ? "bg-indigo-600 text-white rounded-br-md" : "bg-slate-50 border border-slate-200 text-slate-800 rounded-bl-md")}>
+                  <div className={cn("rounded-2xl px-4 py-3 text-sm leading-relaxed", m.role === "user" ? "bg-[#496B57] text-white rounded-br-md" : "bg-slate-50 border border-slate-200 text-slate-800 rounded-bl-md")}>
                     <div className="whitespace-pre-wrap">{m.content}</div>
 
                     {/* Cards */}
@@ -335,7 +335,7 @@ export default function AssistantPage() {
                         {m.meta.cards.map((c, i) => (
                           <div key={i} className="rounded-lg bg-white border border-slate-200 p-2.5">
                             <p className="text-[10px] uppercase tracking-wide text-slate-500 font-medium">{c.label}</p>
-                            <p className={cn("mt-1 text-base font-semibold", c.tone === "good" ? "text-emerald-600" : c.tone === "warn" ? "text-amber-600" : c.tone === "bad" ? "text-rose-600" : "text-slate-900")}>{c.value}</p>
+                            <p className={cn("mt-1 text-base font-semibold", c.tone === "good" ? "text-[#496B57]" : c.tone === "warn" ? "text-[#C96F3A]" : c.tone === "bad" ? "text-rose-600" : "text-[#263B31]")}>{c.value}</p>
                           </div>
                         ))}
                       </div>
@@ -366,7 +366,7 @@ export default function AssistantPage() {
                       <ul className="mt-3 space-y-1.5">
                         {m.meta.bullets.map((b, i) => (
                           <li key={i} className="flex gap-2 text-slate-700">
-                            <ChevronRight size={14} className="mt-0.5 text-indigo-500 flex-shrink-0" />
+                            <ChevronRight size={14} className="mt-0.5 text-[#6A8C77] flex-shrink-0" />
                             <span>{b}</span>
                           </li>
                         ))}
@@ -394,7 +394,7 @@ export default function AssistantPage() {
 
             {isTyping && (
               <div className="flex gap-3">
-                <div className="h-8 w-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center flex-shrink-0"><Bot size={16} /></div>
+                <div className="h-8 w-8 rounded-lg bg-[#496B57] text-white flex items-center justify-center flex-shrink-0"><Bot size={16} /></div>
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-md px-4 py-3 inline-flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0ms' }} />
                   <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '120ms' }} />
@@ -408,7 +408,7 @@ export default function AssistantPage() {
           {/* Suggested prompts */}
           {messages.length <= 2 && (
             <div className="px-4 sm:px-6 pb-2">
-              <p className="text-xs font-medium text-slate-500 mb-2 flex items-center gap-1.5"><Sparkles size={13} className="text-indigo-500" /> Suggested prompts</p>
+              <p className="text-xs font-medium text-slate-500 mb-2 flex items-center gap-1.5"><Sparkles size={13} className="text-[#6A8C77]" /> Suggested prompts</p>
               <div className="flex flex-wrap gap-2">
                 {suggestedPrompts.map((p) => (
                   <button key={p} onClick={() => send(p)} className="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors text-left">
@@ -444,10 +444,10 @@ export default function AssistantPage() {
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                   placeholder="Ask about subscriptions, renewals, usage, or savings..."
                   rows={1}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none min-h-[40px] max-h-32"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] resize-none min-h-[40px] max-h-32"
                 />
               </div>
-              <button onClick={() => send()} disabled={isTyping || (!input.trim() && attachments.length === 0)} className="h-10 w-10 flex items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
+              <button onClick={() => send()} disabled={isTyping || (!input.trim() && attachments.length === 0)} className="h-10 w-10 flex items-center justify-center rounded-lg bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
                 <Send size={16} />
               </button>
             </div>

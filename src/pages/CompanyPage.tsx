@@ -60,7 +60,7 @@ export default function CompanyPage() {
             <div>
               <p className="text-lg font-semibold text-slate-900">{admin.name}</p>
               <p className="text-sm text-slate-500">{admin.title}</p>
-              <span className="inline-flex mt-2 items-center gap-1 rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5 text-[11px] font-medium ring-1 ring-indigo-200">
+              <span className="inline-flex mt-2 items-center gap-1 rounded-full bg-[#EDF3EE] text-[#3D5A49] px-2 py-0.5 text-[11px] font-medium ring-1 ring-[#C7D9CC]">
                 <Shield size={11} /> Administrator
               </span>
             </div>
@@ -125,7 +125,7 @@ export default function CompanyPage() {
             <h3 className="text-sm font-semibold text-slate-900 mb-3">Tools currently being used</h3>
             <div className="flex flex-wrap gap-2">
               {toolsUsed.map((t) => (
-                <span key={t} className="inline-flex items-center rounded-full bg-indigo-50 text-indigo-700 px-3 py-1 text-xs font-medium ring-1 ring-inset ring-indigo-100">{t}</span>
+                <span key={t} className="inline-flex items-center rounded-full bg-[#EDF3EE] text-[#3D5A49] px-3 py-1 text-xs font-medium ring-1 ring-inset ring-[#DFEAE2]">{t}</span>
               ))}
             </div>
           </div>

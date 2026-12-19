@@ -42,10 +42,10 @@ export default function RenewalsPage() {
 
   const alertIcon = (type: string) => {
     switch (type) {
-      case "renewal": return <Clock size={16} className="text-amber-500" />;
-      case "unused": return <AlertTriangle size={16} className="text-amber-500" />;
+      case "renewal": return <Clock size={16} className="text-[#F29A62]" />;
+      case "unused": return <AlertTriangle size={16} className="text-[#F29A62]" />;
       case "price": return <TrendingUp size={16} className="text-rose-500" />;
-      case "duplicate": return <List size={16} className="text-indigo-500" />;
+      case "duplicate": return <List size={16} className="text-[#6A8C77]" />;
       case "payment": return <CreditCard size={16} className="text-sky-500" />;
       default: return <AlertTriangle size={16} className="text-slate-400" />;
     }
@@ -71,8 +71,8 @@ export default function RenewalsPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="flex rounded-lg border border-slate-200 bg-white p-1">
-                <button onClick={() => setView("table")} className={cn("px-3 py-1.5 text-sm font-medium rounded-md inline-flex items-center gap-1.5", view === "table" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-50")}><List size={14} /> Table</button>
-                <button onClick={() => setView("calendar")} className={cn("px-3 py-1.5 text-sm font-medium rounded-md inline-flex items-center gap-1.5", view === "calendar" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-50")}><CalendarIcon size={14} /> Calendar</button>
+                <button onClick={() => setView("table")} className={cn("px-3 py-1.5 text-sm font-medium rounded-md inline-flex items-center gap-1.5", view === "table" ? "bg-[#496B57] text-white" : "text-slate-600 hover:bg-slate-50")}><List size={14} /> Table</button>
+                <button onClick={() => setView("calendar")} className={cn("px-3 py-1.5 text-sm font-medium rounded-md inline-flex items-center gap-1.5", view === "calendar" ? "bg-[#496B57] text-white" : "text-slate-600 hover:bg-slate-50")}><CalendarIcon size={14} /> Calendar</button>
               </div>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function RenewalsPage() {
             <>
               <div className="flex flex-wrap gap-2 mb-4">
                 {(["all", "upcoming", "attention", "expired"] as const).map(f => (
-                  <button key={f} onClick={() => setFilter(f)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium border transition-colors", filter === f ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50")}>
+                  <button key={f} onClick={() => setFilter(f)} className={cn("px-3 py-1.5 rounded-full text-xs font-medium border transition-colors", filter === f ? "bg-[#EDF3EE] text-[#3D5A49] border-[#C7D9CC]" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50")}>
                     {f === "all" ? "All" : f.charAt(0).toUpperCase() + f.slice(1)}
                   </button>
                 ))}
@@ -105,7 +105,7 @@ export default function RenewalsPage() {
                         <td className="py-3 pr-4 text-slate-600">{formatDate(r.renewalDate)}</td>
                         <td className="py-3 pr-4 text-slate-700">{formatCurrency(r.cost)}<span className="text-slate-400">/yr</span></td>
                         <td className="py-3 pr-4">
-                          <span className={r.daysRemaining <= 14 ? "text-rose-600 font-medium" : r.daysRemaining <= 45 ? "text-amber-600 font-medium" : "text-slate-700"}>
+                          <span className={r.daysRemaining <= 14 ? "text-rose-600 font-medium" : r.daysRemaining <= 45 ? "text-[#C96F3A] font-medium" : "text-slate-700"}>
                             {r.daysRemaining} days
                           </span>
                         </td>
@@ -139,13 +139,13 @@ export default function RenewalsPage() {
                     <div key={i} className={cn("min-h-[96px] border-b border-r border-slate-100 p-1.5", !cell.date && "bg-slate-50/50")}>
                       {cell.date && (
                         <>
-                          <div className={cn("h-6 w-6 flex items-center justify-center text-xs rounded-full mb-1", isToday ? "bg-indigo-600 text-white font-semibold" : "text-slate-600")}>
+                          <div className={cn("h-6 w-6 flex items-center justify-center text-xs rounded-full mb-1", isToday ? "bg-[#496B57] text-white font-semibold" : "text-slate-600")}>
                             {cell.date.getDate()}
                           </div>
                           <div className="space-y-1">
                             {cell.events.map(ev => (
                               <div key={ev.id} className={cn("rounded px-1.5 py-0.5 text-[10px] font-medium truncate",
-                                ev.status === "attention" ? "bg-rose-100 text-rose-700" : ev.status === "upcoming" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
+                                ev.status === "attention" ? "bg-rose-100 text-rose-700" : ev.status === "upcoming" ? "bg-[#F6D3BC] text-[#C96F3A]" : "bg-emerald-100 text-[#3D5A49]"
                               )} title={`${ev.software} renewal`}>
                                 {ev.software}
                               </div>
@@ -159,8 +159,8 @@ export default function RenewalsPage() {
               </div>
               <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-rose-500" /> Needs attention</span>
-                <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-500" /> Upcoming</span>
-                <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Healthy</span>
+                <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#FBE8D8]0" /> Upcoming</span>
+                <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#496B57]" /> Healthy</span>
               </div>
             </div>
           )}
@@ -179,7 +179,7 @@ export default function RenewalsPage() {
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-medium text-slate-900">{a.title}</p>
                       <span className={cn("text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded",
-                        a.severity === "critical" ? "bg-rose-50 text-rose-700" : a.severity === "warning" ? "bg-amber-50 text-amber-700" : "bg-sky-50 text-sky-700"
+                        a.severity === "critical" ? "bg-rose-50 text-rose-700" : a.severity === "warning" ? "bg-[#FBE8D8] text-[#C96F3A]" : "bg-sky-50 text-sky-700"
                       )}>{a.severity}</span>
                     </div>
                     <p className="text-xs text-slate-600 mt-1 leading-relaxed">{a.description}</p>
@@ -214,7 +214,7 @@ export default function RenewalsPage() {
                 .map(s => (
                   <tr key={s.id} className="hover:bg-slate-50">
                     <td className="py-3 pr-4 font-medium text-slate-900">{s.name}</td>
-                    <td className="py-3 pr-4"><span className="inline-flex rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-xs font-medium ring-1 ring-inset ring-amber-200">Cancellation deadline</span></td>
+                    <td className="py-3 pr-4"><span className="inline-flex rounded-full bg-[#FBE8D8] text-[#C96F3A] px-2 py-0.5 text-xs font-medium ring-1 ring-inset ring-[#F6D3BC]">Cancellation deadline</span></td>
                     <td className="py-3 pr-4 text-slate-700">{formatDate(s.cancellationDeadline)}</td>
                     <td className="py-3 pr-4 text-slate-700">{formatCurrency(s.annualCost)}/yr</td>
                     <td className="py-3 text-slate-500 text-xs">Cancel before this date to avoid next-term renewal.</td>
@@ -230,10 +230,10 @@ export default function RenewalsPage() {
 
 function SummaryCard({ label, value, tone, isText }: { label: string; value: number | string; tone: "amber" | "red" | "slate" | "indigo"; isText?: boolean }) {
   const tones = {
-    amber: "bg-amber-50 text-amber-700 border-amber-100",
+    amber: "bg-[#FBE8D8] text-[#C96F3A] border-[#F6D3BC]",
     red: "bg-rose-50 text-rose-700 border-rose-100",
-    slate: "bg-slate-50 text-slate-700 border-slate-200",
-    indigo: "bg-indigo-50 text-indigo-700 border-indigo-100",
+    slate: "bg-[#F3F6F1] text-[#5F6F66] border-[#DFE7DE]",
+    indigo: "bg-[#EDF3EE] text-[#3D5A49] border-[#DFEAE2]",
   };
   return (
     <div className={cn("rounded-xl border p-4", tones[tone])}>

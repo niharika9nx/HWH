@@ -592,15 +592,15 @@ export const spendingByMonth = [
 ];
 
 export const categorySpend = [
-  { name: "Sales", value: 9000, color: "#4f46e5" },
-  { name: "Engineering", value: 6300, color: "#0ea5e9" },
-  { name: "Communication", value: 6150, color: "#8b5cf6" },
-  { name: "Marketing", value: 3200, color: "#f97316" },
-  { name: "Support", value: 2940, color: "#14b8a6" },
-  { name: "Project Mgmt", value: 3449, color: "#6366f1" },
-  { name: "Productivity", value: 2820, color: "#a855f7" },
-  { name: "Design", value: 1800, color: "#ec4899" },
-  { name: "Storage", value: 1500, color: "#64748b" },
+  { name: "Sales", value: 9000, color: "#496B57" },
+  { name: "Engineering", value: 6300, color: "#6A8C77" },
+  { name: "Communication", value: 6150, color: "#A9BDA9" },
+  { name: "Marketing", value: 3200, color: "#F29A62" },
+  { name: "Support", value: 2940, color: "#7FA08A" },
+  { name: "Project Mgmt", value: 3449, color: "#5B7F69" },
+  { name: "Productivity", value: 2820, color: "#C7D9CC" },
+  { name: "Design", value: 1800, color: "#E2A57D" },
+  { name: "Storage", value: 1500, color: "#849087" },
 ];
 
 export const departmentSpend = [

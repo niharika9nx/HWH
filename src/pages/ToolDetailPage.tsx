@@ -84,7 +84,7 @@ export default function ToolDetailPage() {
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
               <p className="text-xs text-slate-500">Utilization</p>
-              <p className={`mt-1 text-lg font-semibold ${usagePct >= 75 ? "text-emerald-600" : usagePct >= 50 ? "text-amber-600" : "text-rose-600"}`}>{usagePct}%</p>
+              <p className={`mt-1 text-lg font-semibold ${usagePct >= 75 ? "text-[#496B57]" : usagePct >= 50 ? "text-[#C96F3A]" : "text-rose-600"}`}>{usagePct}%</p>
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
               <p className="text-xs text-slate-500">Unused licenses</p>
@@ -104,7 +104,7 @@ export default function ToolDetailPage() {
           {/* Basic + Financial */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="card p-5">
-              <h3 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2"><Building2 size={18} className="text-indigo-600" /> Basic information</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2"><Building2 size={18} className="text-[#496B57]" /> Basic information</h3>
               <dl className="space-y-3 text-sm">
                 {[
                   ["Software category", tool.category],
@@ -124,7 +124,7 @@ export default function ToolDetailPage() {
               </dl>
             </div>
             <div className="card p-5">
-              <h3 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2"><DollarSign size={18} className="text-indigo-600" /> Financial information</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2"><DollarSign size={18} className="text-[#496B57]" /> Financial information</h3>
               <dl className="space-y-3 text-sm">
                 {[
                   ["Monthly cost", formatCurrency(tool.monthlyCost)],
@@ -148,7 +148,7 @@ export default function ToolDetailPage() {
           <div className="card p-5">
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2"><TrendingUp size={18} className="text-indigo-600" /> Usage trend</h3>
+                <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2"><TrendingUp size={18} className="text-[#496B57]" /> Usage trend</h3>
                 <p className="text-sm text-slate-500 mt-1">Active users over the last 6 months.</p>
               </div>
               <div className="text-right">
@@ -162,15 +162,15 @@ export default function ToolDetailPage() {
                   <AreaChart data={tool.monthlyUsageTrend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="usageGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.25} />
-                        <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#496B57" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#496B57" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} width={40} />
-                    <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e5e7eb', fontSize: 13 }} />
-                    <Area type="monotone" dataKey="active" name="Active users" stroke="#4f46e5" fill="url(#usageGrad)" strokeWidth={2.5} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#DFE7DE" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#849087' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 12, fill: '#849087' }} axisLine={false} tickLine={false} width={40} />
+                    <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #DFE7DE', fontSize: 13 }} />
+                    <Area type="monotone" dataKey="active" name="Active users" stroke="#496B57" fill="url(#usageGrad)" strokeWidth={2.5} />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
@@ -181,16 +181,16 @@ export default function ToolDetailPage() {
 
           {/* Department usage */}
           <div className="card p-5">
-            <h3 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2"><Users size={18} className="text-indigo-600" /> Department-wise usage</h3>
+            <h3 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2"><Users size={18} className="text-[#496B57]" /> Department-wise usage</h3>
             {tool.departmentUsage.length > 0 ? (
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={tool.departmentUsage} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" horizontal={false} />
-                    <XAxis type="number" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <YAxis dataKey="department" type="category" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} width={110} />
-                    <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e5e7eb', fontSize: 13 }} />
-                    <Bar dataKey="users" name="Active users" fill="#4f46e5" radius={[0, 6, 6, 0]} barSize={18} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#DFE7DE" horizontal={false} />
+                    <XAxis type="number" tick={{ fontSize: 12, fill: '#849087' }} axisLine={false} tickLine={false} />
+                    <YAxis dataKey="department" type="category" tick={{ fontSize: 12, fill: '#5F6F66' }} axisLine={false} tickLine={false} width={110} />
+                    <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #DFE7DE', fontSize: 13 }} />
+                    <Bar dataKey="users" name="Active users" fill="#496B57" radius={[0, 6, 6, 0]} barSize={18} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -205,7 +205,7 @@ export default function ToolDetailPage() {
           <div className="card p-5">
             <div className="flex items-center gap-2 mb-1">
               <h3 className="text-base font-semibold text-slate-900">AI analysis</h3>
-              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5 text-[10px] font-semibold ring-1 ring-indigo-200">Memory-aware</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#EDF3EE] text-[#3D5A49] px-2 py-0.5 text-[10px] font-semibold ring-1 ring-[#C7D9CC]">Memory-aware</span>
             </div>
             <p className="text-sm text-slate-500 mb-4">Based on usage, cost, and historical context.</p>
 
@@ -218,9 +218,9 @@ export default function ToolDetailPage() {
             </div>
           </div>
 
-          <div className="card p-5 border-indigo-200 bg-indigo-50/30">
+          <div className="card p-5 border-[#C7D9CC] bg-[#EDF3EE]/30">
             <div className="flex items-start gap-3">
-              <div className="h-10 w-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-xl bg-[#DFEAE2] text-[#3D5A49] flex items-center justify-center flex-shrink-0">
                 <ShieldCheck size={20} />
               </div>
               <div>
@@ -229,12 +229,12 @@ export default function ToolDetailPage() {
                 {rec && (
                   <div className="mt-3 space-y-1.5 text-xs text-slate-600">
                     <p><span className="font-medium text-slate-700">Historical context:</span> {rec.history}</p>
-                    <p><span className="font-medium text-slate-700">Estimated impact:</span> <span className="text-emerald-700 font-medium">{rec.estimatedImpact}</span></p>
+                    <p><span className="font-medium text-slate-700">Estimated impact:</span> <span className="text-[#3D5A49] font-medium">{rec.estimatedImpact}</span></p>
                     <p><span className="font-medium text-slate-700">Confidence:</span> {rec.confidence}</p>
                   </div>
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Link to="/app/recommendations" className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 text-white px-3 py-2 text-xs font-medium hover:bg-indigo-700">View in Recommendations</Link>
+                  <Link to="/app/recommendations" className="inline-flex items-center gap-1.5 rounded-lg bg-[#496B57] text-white px-3 py-2 text-xs font-medium hover:bg-[#3D5A49]">View in Recommendations</Link>
                   <Link to="/app/assistant" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 px-3 py-2 text-xs font-medium hover:bg-slate-50">Ask AI Assistant</Link>
                 </div>
                 <p className="mt-3 text-[11px] text-slate-500">No action is taken automatically. Administrator approval is required.</p>
@@ -243,18 +243,18 @@ export default function ToolDetailPage() {
           </div>
 
           <div className="card p-5">
-            <h3 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2"><Clock size={18} className="text-indigo-600" /> Renewal timeline</h3>
+            <h3 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2"><Clock size={18} className="text-[#496B57]" /> Renewal timeline</h3>
             <div className="space-y-3 text-sm">
               <div className="flex items-start gap-3">
                 <span className="mt-0.5 h-2 w-2 rounded-full bg-slate-300" />
                 <div><p className="text-slate-900 font-medium">Subscription started</p><p className="text-slate-500">{formatDate(tool.startDate)}</p></div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 h-2 w-2 rounded-full bg-amber-500" />
+                <span className="mt-0.5 h-2 w-2 rounded-full bg-[#FBE8D8]0" />
                 <div><p className="text-slate-900 font-medium">Cancellation deadline</p><p className="text-slate-500">{formatDate(tool.cancellationDeadline)}</p></div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 h-2 w-2 rounded-full bg-indigo-600" />
+                <span className="mt-0.5 h-2 w-2 rounded-full bg-[#496B57]" />
                 <div><p className="text-slate-900 font-medium">Renewal date</p><p className="text-slate-500">{formatDate(tool.renewalDate)}</p></div>
               </div>
             </div>
@@ -266,7 +266,7 @@ export default function ToolDetailPage() {
 }
 
 function AnalysisRow({ label, value, tone, detail }: { label: string; value: string; tone: "good" | "warn" | "bad"; detail: string }) {
-  const color = tone === "good" ? "text-emerald-700 bg-emerald-50 ring-emerald-200" : tone === "warn" ? "text-amber-700 bg-amber-50 ring-amber-200" : "text-rose-700 bg-rose-50 ring-rose-200";
+  const color = tone === "good" ? "text-[#3D5A49] bg-[#EDF3EE] ring-[#C7D9CC]" : tone === "warn" ? "text-[#C96F3A] bg-[#FBE8D8] ring-[#F6D3BC]" : "text-rose-700 bg-rose-50 ring-rose-200";
   const icon = tone === "good" ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />;
   return (
     <div className="rounded-xl border border-slate-200 p-3">

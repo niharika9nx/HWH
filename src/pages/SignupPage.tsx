@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Logo } from "../components/Logo";
@@ -40,15 +40,15 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f7fa] flex">
-      <div className="hidden lg:flex lg:w-[44%] bg-[#111a2e] text-white p-12 flex-col justify-between relative overflow-hidden">
+    <div className="min-h-screen bg-[#F3F6F1] flex">
+      <div className="hidden lg:flex lg:w-[44%] bg-[#263B31] text-white p-12 flex-col justify-between relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-20 -right-20 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
+          <div className="absolute -top-20 -right-20 h-80 w-80 rounded-full bg-[#EDF3EE]0/20 blur-3xl" />
           <div className="absolute bottom-10 left-10 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
         </div>
         <Logo light />
         <div className="relative max-w-md">
-          <p className="text-[11px] font-semibold text-indigo-300 uppercase tracking-[0.2em] mb-5">Remember Better. Spend Smarter.</p>
+          <p className="text-[11px] font-semibold text-[#A9BDA9] uppercase tracking-[0.2em] mb-5">Remember Better. Spend Smarter.</p>
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">Bring clarity to your software stack.</h1>
           <p className="mt-5 text-slate-300 leading-relaxed">
             Join teams using RE-KNEW to track subscriptions, reduce waste, and make confident renewal decisions.
@@ -117,7 +117,7 @@ export default function SignupPage() {
               </div>
 
               <label className="flex items-start gap-3 text-sm text-slate-600 cursor-pointer">
-                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-4 w-4 rounded border-slate-300 text-[#496B57] focus:ring-[#496B57]" />
                 <span>I agree to the <span className="text-slate-900 font-medium">Terms of Service</span> and <span className="text-slate-900 font-medium">Privacy Policy</span>.</span>
               </label>
 
@@ -130,7 +130,7 @@ export default function SignupPage() {
 
             <p className="mt-6 text-center text-sm text-slate-500">
               Already have an account?{" "}
-              <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-700">Log in</Link>
+              <Link to="/login" className="font-medium text-[#496B57] hover:text-[#3D5A49]">Log in</Link>
             </p>
           </div>
         </div>
