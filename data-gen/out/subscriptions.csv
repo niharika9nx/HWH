@@ -1,0 +1,30 @@
+subscription_id,vendor,tool_name,category,plan,price_per_seat_month,list_price_per_seat_month,seats_purchased,annual_cost,billing_cycle,contract_start,renewal_date,notice_period_days,auto_renew,owner_department,notes
+slack,Salesforce,Slack,Communication,Business+,15,18,250,45000,Annual,2022-03-01,2027-03-15,60,true,Operations,Core communication tool. High adoption across all departments.
+github,Microsoft,GitHub Enterprise,Dev,Enterprise,35,42,120,50400,Annual,2020-05-01,2027-02-01,30,true,Engineering,Mission-critical source control and CI/CD.
+jira,Atlassian,Jira,Project Management,Premium,15,18,140,25200,Annual,2020-09-01,2027-03-01,30,true,Engineering,Primary issue tracking for engineering and cross-functional projects.
+figma,Figma Inc.,Figma,Design,Organization,45,54,40,21600,Annual,2021-11-10,2027-01-10,30,true,Design,Primary design and prototyping platform.
+zendesk,Zendesk Inc.,Zendesk,Support,Suite Professional,84,99,35,35280,Annual,2022-01-15,2027-01-15,30,true,Customer Success,Primary support ticketing system.
+hubspot,HubSpot Inc.,HubSpot,CRM,Marketing Hub Pro,128,150,25,38400,Annual,2022-06-01,2027-02-01,45,true,Marketing,Core marketing automation platform.
+teams,Microsoft,Microsoft Teams,Communication,Business Basic,12,12,250,36000,Annual,2021-06-01,2027-04-01,30,true,Operations,Company-wide chat and meetings; winner of the chat consolidation.
+onepassword,1Password,1Password,Security,Business,8,8,150,14400,Annual,2021-09-01,2027-05-01,30,true,Operations,Company password manager; replaced LastPass.
+notion,Notion Labs,Notion,Productivity,Business,12,18,160,23040,Monthly,2023-02-14,2027-01-01,30,false,Operations,Company wiki and docs. 72 paid seats unused; active usage trending down.
+airtable,Airtable,Airtable,Productivity,Team,24,30,50,14400,Annual,2023-08-01,2027-02-01,30,true,Marketing,Lightweight databases used by Marketing for campaign tracking.
+grammarly,Grammarly Inc.,Grammarly Business,Productivity,Business,15,20,60,10800,Annual,2024-02-01,2027-03-01,30,false,Marketing,Low adoption after initial rollout; many seats unassigned.
+dropbox,Dropbox Inc.,Dropbox Business,Storage,Advanced,25,30,60,18000,Annual,2021-05-10,2027-04-01,30,true,Operations,Residual storage after primary migration to Google Drive.
+smartsheet,Smartsheet,Smartsheet,Project Management,Enterprise,30,30,40,14400,Annual,2022-11-01,2027-01-10,45,true,Operations,Enterprise project tracking used by a small Operations power-user group.
+confluence,Atlassian,Confluence,Project Management,Premium,10,10,50,6000,Annual,2020-04-01,2027-06-01,30,true,Engineering,Engineering wiki migrated to Notion; residual usage only.
+trello,Atlassian,Trello,Project Management,Standard,6,6,40,2880,Annual,2021-03-01,2027-05-01,30,true,Marketing,Light Kanban for Marketing; superseded by Jira.
+lastpass,LastPass,LastPass,Security,Teams,4,4,100,4800,Annual,2019-06-01,2027-07-01,30,true,Operations,Legacy password manager; replaced by 1Password.
+evernote,Evernote,Evernote,Productivity,Professional,10,12,30,3600,Annual,2020-11-01,2027-08-01,30,false,Marketing,Legacy note-taking; superseded by Notion.
+mattermost,Mattermost,Mattermost,Communication,Enterprise,8,8,30,2880,Annual,2022-01-01,2027-06-01,30,false,Engineering,Self-hosted chat pilot; lost to Slack/Teams.
+ringcentral,RingCentral,RingCentral,Communication,Premium,25,25,25,7500,Annual,2022-03-01,2027-06-01,30,false,Sales,Video/phone line; lost to Zoom.
+webex,Cisco,Webex,Communication,Business,15,18,20,3600,Annual,2021-10-01,2027-07-01,30,false,Customer Success,Legacy video conferencing; lost to Zoom.
+zoom,Zoom Video Communications,Zoom,Communication,Business,20,20,120,28800,Annual,2021-01-20,2027-03-01,30,true,Operations,Winner of the video consolidation group.
+asana,Asana Inc.,Asana,Project Management,Business,24.53,30,55,16189.800000000001,Annual,2023-04-15,2027-04-01,30,true,Marketing,Overlaps with Jira for project tracking; Marketing prefers it but usage is falling.
+monday,Monday.com,Monday.com,Project Management,Pro,20,24,35,8400,Annual,2023-09-01,2027-05-01,30,true,Operations,Work OS pilot in Operations; superseded by Jira.
+okta,Okta,Okta,Security,Enterprise,22,20,150,39600,Annual,2021-04-01,2027-01-15,60,true,Operations,Identity and access management. Price rose at last renewal; prior 15% multi-year discount on file.
+servicenow,ServiceNow,ServiceNow,Security,Enterprise,150,120,40,72000,Annual,2020-07-01,2027-01-25,90,true,Operations,IT service management. Uplift applied at last renewal; prior 10% discount on file.
+datadog,Datadog,Datadog,Analytics,Enterprise,30,25,30,10800,Annual,2022-02-01,2027-01-10,45,true,Engineering,Observability. Price per seat above list after uplift; prior 12% discount on file.
+workday,Workday,Workday,HR,Enterprise,40,35,150,72000,Annual,2020-01-01,2027-01-20,90,true,Operations,HRIS and finance system. Price rose at last renewal; prior 8% discount on file.
+quickbooks,Intuit,QuickBooks Online,Finance,Advanced,45,60,15,8100,Annual,2021-01-01,2027-06-01,30,true,Finance,Finance system. Usage spikes at quarter-end; naive monthly average is misleading.
+clickup,ClickUp,ClickUp,Project Management,Unlimited,18,18,30,6480,Annual,2026-03-01,2027-08-01,30,false,Operations,"Newly adopted project tool, still ramping up. Low utilisation is not waste yet."

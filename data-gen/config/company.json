@@ -1,0 +1,16 @@
+{
+  "id": "northwind",
+  "name": "Northwind Technologies",
+  "industry": "B2B SaaS",
+  "size": 150,
+  "fiscal_year_start": "2026-01-01",
+  "departments": [
+    { "id": "engineering", "name": "Engineering", "weight": 45 },
+    { "id": "sales", "name": "Sales", "weight": 25 },
+    { "id": "marketing", "name": "Marketing", "weight": 20 },
+    { "id": "design", "name": "Design", "weight": 15 },
+    { "id": "operations", "name": "Operations", "weight": 20 },
+    { "id": "customer_success", "name": "Customer Success", "weight": 15 },
+    { "id": "finance", "name": "Finance", "weight": 10 }
+  ]
+}

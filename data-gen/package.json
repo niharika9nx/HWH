@@ -1,0 +1,17 @@
+{
+  "name": "re-knew-data-gen",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Deterministic synthetic dataset generator for RE-KNEW.",
+  "scripts": {
+    "gen": "tsx src/generate.ts",
+    "validate": "tsx src/validate.ts",
+    "load": "tsx src/load-sqlite.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.3"
+  },
+  "note": "better-sqlite3 is listed as an allowed dependency in the spec but cannot build in this environment (no Visual C++ toolchain / no prebuilt binary for Node 24). The SQLite loader uses Node's built-in `node:sqlite` instead, which produces the same SQLite database (tables, primary keys, foreign keys, indexes). No external native dependency is required."
+}

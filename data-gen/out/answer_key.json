@@ -1,0 +1,285 @@
+[
+  {
+    "subscription_id": "slack",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": [
+      1
+    ]
+  },
+  {
+    "subscription_id": "github",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": []
+  },
+  {
+    "subscription_id": "jira",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": []
+  },
+  {
+    "subscription_id": "figma",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": []
+  },
+  {
+    "subscription_id": "zendesk",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": []
+  },
+  {
+    "subscription_id": "hubspot",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": []
+  },
+  {
+    "subscription_id": "teams",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": []
+  },
+  {
+    "subscription_id": "onepassword",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": []
+  },
+  {
+    "subscription_id": "notion",
+    "expected_category": "downgrade",
+    "expected_seats_to_remove": 134,
+    "expected_annual_savings": 19296,
+    "rationale": "~38% of seats actively used; right-size to active users.",
+    "archetype": "downgrade",
+    "traps": [
+      1
+    ]
+  },
+  {
+    "subscription_id": "airtable",
+    "expected_category": "downgrade",
+    "expected_seats_to_remove": 36,
+    "expected_annual_savings": 10368,
+    "rationale": "~47% of seats actively used; right-size to active users.",
+    "archetype": "downgrade",
+    "traps": []
+  },
+  {
+    "subscription_id": "grammarly",
+    "expected_category": "downgrade",
+    "expected_seats_to_remove": 41,
+    "expected_annual_savings": 7380,
+    "rationale": "~54% of seats actively used; right-size to active users.",
+    "archetype": "downgrade",
+    "traps": []
+  },
+  {
+    "subscription_id": "dropbox",
+    "expected_category": "downgrade",
+    "expected_seats_to_remove": 47,
+    "expected_annual_savings": 14100,
+    "rationale": "~35% of seats actively used; right-size to active users.",
+    "archetype": "downgrade",
+    "traps": [
+      1
+    ]
+  },
+  {
+    "subscription_id": "smartsheet",
+    "expected_category": "downgrade",
+    "expected_seats_to_remove": 35,
+    "expected_annual_savings": 12600,
+    "rationale": "~20% of seats actively used; right-size to active users.",
+    "archetype": "downgrade",
+    "traps": []
+  },
+  {
+    "subscription_id": "confluence",
+    "expected_category": "cut",
+    "expected_seats_to_remove": 50,
+    "expected_annual_savings": 6000,
+    "rationale": "Under 15% utilisation, declining, replacement exists (notion).",
+    "archetype": "cut",
+    "traps": []
+  },
+  {
+    "subscription_id": "trello",
+    "expected_category": "cut",
+    "expected_seats_to_remove": 40,
+    "expected_annual_savings": 2880,
+    "rationale": "Under 15% utilisation, declining, replacement exists (jira).",
+    "archetype": "cut",
+    "traps": []
+  },
+  {
+    "subscription_id": "lastpass",
+    "expected_category": "cut",
+    "expected_seats_to_remove": 100,
+    "expected_annual_savings": 4800,
+    "rationale": "Under 15% utilisation, declining, replacement exists (onepassword).",
+    "archetype": "cut",
+    "traps": []
+  },
+  {
+    "subscription_id": "evernote",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 30,
+    "expected_annual_savings": 0,
+    "rationale": "Low-cost ($10/seat), low-utilisation tool; annual savings only ~$3,600, too small to justify action — keep / low priority.",
+    "archetype": "cut",
+    "traps": [
+      5
+    ]
+  },
+  {
+    "subscription_id": "mattermost",
+    "expected_category": "consolidate",
+    "expected_seats_to_remove": 30,
+    "expected_annual_savings": 2880,
+    "rationale": "Overlaps with slack in the chat group; slack wins.",
+    "archetype": "consolidate",
+    "traps": []
+  },
+  {
+    "subscription_id": "ringcentral",
+    "expected_category": "consolidate",
+    "expected_seats_to_remove": 25,
+    "expected_annual_savings": 7500,
+    "rationale": "Overlaps with zoom in the video group; zoom wins.",
+    "archetype": "consolidate",
+    "traps": []
+  },
+  {
+    "subscription_id": "webex",
+    "expected_category": "consolidate",
+    "expected_seats_to_remove": 20,
+    "expected_annual_savings": 3600,
+    "rationale": "Overlaps with zoom in the video group; zoom wins.",
+    "archetype": "consolidate",
+    "traps": []
+  },
+  {
+    "subscription_id": "zoom",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": [
+      4
+    ]
+  },
+  {
+    "subscription_id": "asana",
+    "expected_category": "consolidate",
+    "expected_seats_to_remove": 55,
+    "expected_annual_savings": 16189.800000000001,
+    "rationale": "Overlaps with jira in the pm group; jira wins.",
+    "archetype": "consolidate",
+    "traps": []
+  },
+  {
+    "subscription_id": "monday",
+    "expected_category": "consolidate",
+    "expected_seats_to_remove": 35,
+    "expected_annual_savings": 8400,
+    "rationale": "Overlaps with jira in the pm group; jira wins.",
+    "archetype": "consolidate",
+    "traps": []
+  },
+  {
+    "subscription_id": "okta",
+    "expected_category": "renegotiate",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 3600,
+    "rationale": "High usage, renewal in <60 days, price above list; negotiate using prior discount evidence.",
+    "archetype": "renegotiate",
+    "traps": [
+      6
+    ]
+  },
+  {
+    "subscription_id": "servicenow",
+    "expected_category": "renegotiate",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 14400,
+    "rationale": "High usage, renewal in <60 days, price above list; negotiate using prior discount evidence.",
+    "archetype": "renegotiate",
+    "traps": [
+      6
+    ]
+  },
+  {
+    "subscription_id": "datadog",
+    "expected_category": "renegotiate",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 1800,
+    "rationale": "High usage, renewal in <60 days, price above list; negotiate using prior discount evidence.",
+    "archetype": "renegotiate",
+    "traps": [
+      6
+    ]
+  },
+  {
+    "subscription_id": "workday",
+    "expected_category": "renegotiate",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 9000,
+    "rationale": "High usage, renewal in <60 days, price above list; negotiate using prior discount evidence.",
+    "archetype": "renegotiate",
+    "traps": [
+      6
+    ]
+  },
+  {
+    "subscription_id": "quickbooks",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": [
+      3
+    ]
+  },
+  {
+    "subscription_id": "clickup",
+    "expected_category": "keep",
+    "expected_seats_to_remove": 0,
+    "expected_annual_savings": 0,
+    "rationale": "High utilisation, stable trend, fair price. No action required.",
+    "archetype": "keep",
+    "traps": [
+      2
+    ]
+  }
+]

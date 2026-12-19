@@ -6,3 +6,4 @@ coverage
 .DS_Store
 .vscode
 *.local
+data-gen/out/*.db

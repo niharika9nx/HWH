@@ -1,0 +1,16 @@
+{
+  "id": "northwind",
+  "name": "Northwind Technologies",
+  "industry": "B2B SaaS",
+  "size": 150,
+  "fiscal_year_start": "2026-01-01",
+  "departments": [
+    "Engineering",
+    "Sales",
+    "Marketing",
+    "Design",
+    "Operations",
+    "Customer Success",
+    "Finance"
+  ]
+}

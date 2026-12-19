@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "gen": "npm --prefix data-gen run gen",
+    "validate": "npm --prefix data-gen run validate",
+    "load": "npm --prefix data-gen run load"
   },
   "dependencies": {
     "@phosphor-icons/web": "^2.1.2",

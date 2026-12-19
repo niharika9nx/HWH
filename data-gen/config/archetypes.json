@@ -1,0 +1,1600 @@
+{
+  "$schema": "archetypes",
+  "generated": "2026-12-19",
+  "archetypes": {
+    "keep": {
+      "description": "High utilisation, stable trend, fair price. No action required.",
+      "targetUtilMin": 0.8,
+      "pUtil": 0.88,
+      "intensityMin": 0.55,
+      "intensityMax": 0.9
+    },
+    "downgrade": {
+      "description": "Enterprise plan, ~35-45% of seats actively used, small group of power users.",
+      "targetUtilMin": 0.35,
+      "targetUtilMax": 0.45,
+      "pUtil": 0.4,
+      "intensityMin": 0.5,
+      "intensityMax": 0.85
+    },
+    "cut": {
+      "description": "Under 15% utilisation, declining, a replacement exists.",
+      "targetUtilMax": 0.15,
+      "pUtil": 0.1,
+      "intensityMin": 0.3,
+      "intensityMax": 0.6,
+      "trend": "declining"
+    },
+    "consolidate": {
+      "description": "Overlapping tool in a group; one wins and the others can go.",
+      "targetUtilMin": 0.2,
+      "targetUtilMax": 0.4,
+      "pUtil": 0.3,
+      "intensityMin": 0.4,
+      "intensityMax": 0.75
+    },
+    "renegotiate": {
+      "description": "High usage, renewal in under 60 days, price rose at last renewal, prior discount exists.",
+      "targetUtilMin": 0.8,
+      "pUtil": 0.9,
+      "intensityMin": 0.6,
+      "intensityMax": 0.95
+    }
+  },
+  "tools": [
+    {
+      "id": "slack",
+      "vendor": "Salesforce",
+      "tool_name": "Slack",
+      "category": "Communication",
+      "plan": "Business+",
+      "price_per_seat_month": 15,
+      "list_price_per_seat_month": 18,
+      "seats_purchased": 250,
+      "billing_cycle": "Annual",
+      "contract_start": "2022-03-01",
+      "renewal_date": "2027-03-15",
+      "notice_period_days": 60,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Core communication tool. High adoption across all departments.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.88,
+      "intensity_min": 0.55,
+      "intensity_max": 0.9,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.92,
+          "util": 0.9
+        },
+        "sales": {
+          "license_prob": 0.88,
+          "util": 0.85
+        },
+        "marketing": {
+          "license_prob": 0.85,
+          "util": 0.85
+        },
+        "design": {
+          "license_prob": 0.8,
+          "util": 0.8
+        },
+        "operations": {
+          "license_prob": 0.95,
+          "util": 0.9
+        },
+        "customer_success": {
+          "license_prob": 0.9,
+          "util": 0.88
+        },
+        "finance": {
+          "license_prob": 0.75,
+          "util": 0.7
+        }
+      }
+    },
+    {
+      "id": "github",
+      "vendor": "Microsoft",
+      "tool_name": "GitHub Enterprise",
+      "category": "Dev",
+      "plan": "Enterprise",
+      "price_per_seat_month": 35,
+      "list_price_per_seat_month": 42,
+      "seats_purchased": 120,
+      "billing_cycle": "Annual",
+      "contract_start": "2020-05-01",
+      "renewal_date": "2027-02-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Engineering",
+      "notes": "Mission-critical source control and CI/CD.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.9,
+      "intensity_min": 0.6,
+      "intensity_max": 0.95,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.95,
+          "util": 0.92
+        },
+        "sales": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "marketing": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "design": {
+          "license_prob": 0.25,
+          "util": 0.5
+        },
+        "operations": {
+          "license_prob": 0.2,
+          "util": 0.4
+        },
+        "customer_success": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "finance": {
+          "license_prob": 0.02,
+          "util": 0.05
+        }
+      }
+    },
+    {
+      "id": "jira",
+      "vendor": "Atlassian",
+      "tool_name": "Jira",
+      "category": "Project Management",
+      "plan": "Premium",
+      "price_per_seat_month": 15,
+      "list_price_per_seat_month": 18,
+      "seats_purchased": 140,
+      "billing_cycle": "Annual",
+      "contract_start": "2020-09-01",
+      "renewal_date": "2027-03-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Engineering",
+      "notes": "Primary issue tracking for engineering and cross-functional projects.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.86,
+      "intensity_min": 0.55,
+      "intensity_max": 0.9,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.9,
+          "util": 0.88
+        },
+        "sales": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "marketing": {
+          "license_prob": 0.4,
+          "util": 0.55
+        },
+        "design": {
+          "license_prob": 0.5,
+          "util": 0.6
+        },
+        "operations": {
+          "license_prob": 0.4,
+          "util": 0.55
+        },
+        "customer_success": {
+          "license_prob": 0.15,
+          "util": 0.3
+        },
+        "finance": {
+          "license_prob": 0.05,
+          "util": 0.15
+        }
+      }
+    },
+    {
+      "id": "figma",
+      "vendor": "Figma Inc.",
+      "tool_name": "Figma",
+      "category": "Design",
+      "plan": "Organization",
+      "price_per_seat_month": 45,
+      "list_price_per_seat_month": 54,
+      "seats_purchased": 40,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-11-10",
+      "renewal_date": "2027-01-10",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Design",
+      "notes": "Primary design and prototyping platform.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.86,
+      "intensity_min": 0.5,
+      "intensity_max": 0.85,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.2,
+          "util": 0.4
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.05
+        },
+        "marketing": {
+          "license_prob": 0.25,
+          "util": 0.5
+        },
+        "design": {
+          "license_prob": 0.95,
+          "util": 0.9
+        },
+        "operations": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "customer_success": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.02
+        }
+      }
+    },
+    {
+      "id": "zendesk",
+      "vendor": "Zendesk Inc.",
+      "tool_name": "Zendesk",
+      "category": "Support",
+      "plan": "Suite Professional",
+      "price_per_seat_month": 84,
+      "list_price_per_seat_month": 99,
+      "seats_purchased": 35,
+      "billing_cycle": "Annual",
+      "contract_start": "2022-01-15",
+      "renewal_date": "2027-01-15",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Customer Success",
+      "notes": "Primary support ticketing system.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.88,
+      "intensity_min": 0.6,
+      "intensity_max": 0.95,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.05
+        },
+        "marketing": {
+          "license_prob": 0.02,
+          "util": 0.05
+        },
+        "design": {
+          "license_prob": 0.01,
+          "util": 0.02
+        },
+        "operations": {
+          "license_prob": 0.2,
+          "util": 0.35
+        },
+        "customer_success": {
+          "license_prob": 0.9,
+          "util": 0.9
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.02
+        }
+      }
+    },
+    {
+      "id": "hubspot",
+      "vendor": "HubSpot Inc.",
+      "tool_name": "HubSpot",
+      "category": "CRM",
+      "plan": "Marketing Hub Pro",
+      "price_per_seat_month": 128,
+      "list_price_per_seat_month": 150,
+      "seats_purchased": 25,
+      "billing_cycle": "Annual",
+      "contract_start": "2022-06-01",
+      "renewal_date": "2027-02-01",
+      "notice_period_days": 45,
+      "auto_renew": true,
+      "owner_department": "Marketing",
+      "notes": "Core marketing automation platform.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.86,
+      "intensity_min": 0.55,
+      "intensity_max": 0.85,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.02,
+          "util": 0.05
+        },
+        "sales": {
+          "license_prob": 0.4,
+          "util": 0.6
+        },
+        "marketing": {
+          "license_prob": 0.85,
+          "util": 0.88
+        },
+        "design": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "operations": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "customer_success": {
+          "license_prob": 0.2,
+          "util": 0.35
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.02
+        }
+      }
+    },
+    {
+      "id": "teams",
+      "vendor": "Microsoft",
+      "tool_name": "Microsoft Teams",
+      "category": "Communication",
+      "plan": "Business Basic",
+      "price_per_seat_month": 12,
+      "list_price_per_seat_month": 12,
+      "seats_purchased": 250,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-06-01",
+      "renewal_date": "2027-04-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Company-wide chat and meetings; winner of the chat consolidation.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.88,
+      "intensity_min": 0.55,
+      "intensity_max": 0.9,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.9,
+          "util": 0.85
+        },
+        "sales": {
+          "license_prob": 0.85,
+          "util": 0.85
+        },
+        "marketing": {
+          "license_prob": 0.8,
+          "util": 0.8
+        },
+        "design": {
+          "license_prob": 0.75,
+          "util": 0.75
+        },
+        "operations": {
+          "license_prob": 0.95,
+          "util": 0.88
+        },
+        "customer_success": {
+          "license_prob": 0.85,
+          "util": 0.85
+        },
+        "finance": {
+          "license_prob": 0.7,
+          "util": 0.7
+        }
+      }
+    },
+    {
+      "id": "onepassword",
+      "vendor": "1Password",
+      "tool_name": "1Password",
+      "category": "Security",
+      "plan": "Business",
+      "price_per_seat_month": 8,
+      "list_price_per_seat_month": 8,
+      "seats_purchased": 150,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-09-01",
+      "renewal_date": "2027-05-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Company password manager; replaced LastPass.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.88,
+      "intensity_min": 0.5,
+      "intensity_max": 0.8,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.95,
+          "util": 0.9
+        },
+        "sales": {
+          "license_prob": 0.8,
+          "util": 0.8
+        },
+        "marketing": {
+          "license_prob": 0.75,
+          "util": 0.75
+        },
+        "design": {
+          "license_prob": 0.7,
+          "util": 0.7
+        },
+        "operations": {
+          "license_prob": 0.9,
+          "util": 0.85
+        },
+        "customer_success": {
+          "license_prob": 0.8,
+          "util": 0.8
+        },
+        "finance": {
+          "license_prob": 0.85,
+          "util": 0.85
+        }
+      }
+    },
+    {
+      "id": "notion",
+      "vendor": "Notion Labs",
+      "tool_name": "Notion",
+      "category": "Productivity",
+      "plan": "Business",
+      "price_per_seat_month": 12,
+      "list_price_per_seat_month": 18,
+      "seats_purchased": 160,
+      "billing_cycle": "Monthly",
+      "contract_start": "2023-02-14",
+      "renewal_date": "2027-01-01",
+      "notice_period_days": 30,
+      "auto_renew": false,
+      "owner_department": "Operations",
+      "notes": "Company wiki and docs. 72 paid seats unused; active usage trending down.",
+      "archetype": "downgrade",
+      "trend": "declining",
+      "seasonality": null,
+      "pUtil": 0.55,
+      "intensity_min": 0.5,
+      "intensity_max": 0.85,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.55,
+          "util": 0.45
+        },
+        "sales": {
+          "license_prob": 0.3,
+          "util": 0.35
+        },
+        "marketing": {
+          "license_prob": 0.6,
+          "util": 0.45
+        },
+        "design": {
+          "license_prob": 0.4,
+          "util": 0.4
+        },
+        "operations": {
+          "license_prob": 0.8,
+          "util": 0.5
+        },
+        "customer_success": {
+          "license_prob": 0.5,
+          "util": 0.45
+        },
+        "finance": {
+          "license_prob": 0.2,
+          "util": 0.3
+        }
+      }
+    },
+    {
+      "id": "airtable",
+      "vendor": "Airtable",
+      "tool_name": "Airtable",
+      "category": "Productivity",
+      "plan": "Team",
+      "price_per_seat_month": 24,
+      "list_price_per_seat_month": 30,
+      "seats_purchased": 50,
+      "billing_cycle": "Annual",
+      "contract_start": "2023-08-01",
+      "renewal_date": "2027-02-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Marketing",
+      "notes": "Lightweight databases used by Marketing for campaign tracking.",
+      "archetype": "downgrade",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.38,
+      "intensity_min": 0.45,
+      "intensity_max": 0.8,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "sales": {
+          "license_prob": 0.15,
+          "util": 0.25
+        },
+        "marketing": {
+          "license_prob": 0.8,
+          "util": 0.45
+        },
+        "design": {
+          "license_prob": 0.2,
+          "util": 0.3
+        },
+        "operations": {
+          "license_prob": 0.25,
+          "util": 0.35
+        },
+        "customer_success": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "finance": {
+          "license_prob": 0.05,
+          "util": 0.15
+        }
+      }
+    },
+    {
+      "id": "grammarly",
+      "vendor": "Grammarly Inc.",
+      "tool_name": "Grammarly Business",
+      "category": "Productivity",
+      "plan": "Business",
+      "price_per_seat_month": 15,
+      "list_price_per_seat_month": 20,
+      "seats_purchased": 60,
+      "billing_cycle": "Annual",
+      "contract_start": "2024-02-01",
+      "renewal_date": "2027-03-01",
+      "notice_period_days": 30,
+      "auto_renew": false,
+      "owner_department": "Marketing",
+      "notes": "Low adoption after initial rollout; many seats unassigned.",
+      "archetype": "downgrade",
+      "trend": "declining",
+      "seasonality": null,
+      "pUtil": 0.55,
+      "intensity_min": 0.4,
+      "intensity_max": 0.7,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "sales": {
+          "license_prob": 0.25,
+          "util": 0.35
+        },
+        "marketing": {
+          "license_prob": 0.6,
+          "util": 0.5
+        },
+        "design": {
+          "license_prob": 0.15,
+          "util": 0.25
+        },
+        "operations": {
+          "license_prob": 0.2,
+          "util": 0.3
+        },
+        "customer_success": {
+          "license_prob": 0.35,
+          "util": 0.4
+        },
+        "finance": {
+          "license_prob": 0.1,
+          "util": 0.2
+        }
+      }
+    },
+    {
+      "id": "dropbox",
+      "vendor": "Dropbox Inc.",
+      "tool_name": "Dropbox Business",
+      "category": "Storage",
+      "plan": "Advanced",
+      "price_per_seat_month": 25,
+      "list_price_per_seat_month": 30,
+      "seats_purchased": 60,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-05-10",
+      "renewal_date": "2027-04-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Residual storage after primary migration to Google Drive.",
+      "archetype": "downgrade",
+      "trend": "declining",
+      "seasonality": null,
+      "pUtil": 0.5,
+      "intensity_min": 0.4,
+      "intensity_max": 0.7,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.15,
+          "util": 0.25
+        },
+        "sales": {
+          "license_prob": 0.2,
+          "util": 0.3
+        },
+        "marketing": {
+          "license_prob": 0.55,
+          "util": 0.45
+        },
+        "design": {
+          "license_prob": 0.45,
+          "util": 0.4
+        },
+        "operations": {
+          "license_prob": 0.4,
+          "util": 0.4
+        },
+        "customer_success": {
+          "license_prob": 0.1,
+          "util": 0.15
+        },
+        "finance": {
+          "license_prob": 0.05,
+          "util": 0.1
+        }
+      }
+    },
+    {
+      "id": "smartsheet",
+      "vendor": "Smartsheet",
+      "tool_name": "Smartsheet",
+      "category": "Project Management",
+      "plan": "Enterprise",
+      "price_per_seat_month": 30,
+      "list_price_per_seat_month": 30,
+      "seats_purchased": 40,
+      "billing_cycle": "Annual",
+      "contract_start": "2022-11-01",
+      "renewal_date": "2027-01-10",
+      "notice_period_days": 45,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Enterprise project tracking used by a small Operations power-user group.",
+      "archetype": "downgrade",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.4,
+      "intensity_min": 0.5,
+      "intensity_max": 0.8,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.05,
+          "util": 0.15
+        },
+        "sales": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "marketing": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "design": {
+          "license_prob": 0.05,
+          "util": 0.15
+        },
+        "operations": {
+          "license_prob": 0.85,
+          "util": 0.5
+        },
+        "customer_success": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "finance": {
+          "license_prob": 0.1,
+          "util": 0.2
+        }
+      }
+    },
+    {
+      "id": "confluence",
+      "vendor": "Atlassian",
+      "tool_name": "Confluence",
+      "category": "Project Management",
+      "plan": "Premium",
+      "price_per_seat_month": 10,
+      "list_price_per_seat_month": 10,
+      "seats_purchased": 50,
+      "billing_cycle": "Annual",
+      "contract_start": "2020-04-01",
+      "renewal_date": "2027-06-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Engineering",
+      "notes": "Engineering wiki migrated to Notion; residual usage only.",
+      "archetype": "cut",
+      "trend": "declining",
+      "seasonality": null,
+      "pUtil": 0.1,
+      "intensity_min": 0.3,
+      "intensity_max": 0.6,
+      "replacement": "notion",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.3,
+          "util": 0.15
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "marketing": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "design": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "operations": {
+          "license_prob": 0.1,
+          "util": 0.1
+        },
+        "customer_success": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.01
+        }
+      }
+    },
+    {
+      "id": "trello",
+      "vendor": "Atlassian",
+      "tool_name": "Trello",
+      "category": "Project Management",
+      "plan": "Standard",
+      "price_per_seat_month": 6,
+      "list_price_per_seat_month": 6,
+      "seats_purchased": 40,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-03-01",
+      "renewal_date": "2027-05-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Marketing",
+      "notes": "Light Kanban for Marketing; superseded by Jira.",
+      "archetype": "cut",
+      "trend": "declining",
+      "seasonality": null,
+      "pUtil": 0.08,
+      "intensity_min": 0.25,
+      "intensity_max": 0.55,
+      "replacement": "jira",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "marketing": {
+          "license_prob": 0.45,
+          "util": 0.15
+        },
+        "design": {
+          "license_prob": 0.1,
+          "util": 0.08
+        },
+        "operations": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "customer_success": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.01
+        }
+      }
+    },
+    {
+      "id": "lastpass",
+      "vendor": "LastPass",
+      "tool_name": "LastPass",
+      "category": "Security",
+      "plan": "Teams",
+      "price_per_seat_month": 4,
+      "list_price_per_seat_month": 4,
+      "seats_purchased": 100,
+      "billing_cycle": "Annual",
+      "contract_start": "2019-06-01",
+      "renewal_date": "2027-07-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Legacy password manager; replaced by 1Password.",
+      "archetype": "cut",
+      "trend": "declining",
+      "seasonality": null,
+      "pUtil": 0.05,
+      "intensity_min": 0.2,
+      "intensity_max": 0.5,
+      "replacement": "onepassword",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.1,
+          "util": 0.08
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "marketing": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "design": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "operations": {
+          "license_prob": 0.2,
+          "util": 0.08
+        },
+        "customer_success": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "finance": {
+          "license_prob": 0.05,
+          "util": 0.05
+        }
+      }
+    },
+    {
+      "id": "evernote",
+      "vendor": "Evernote",
+      "tool_name": "Evernote",
+      "category": "Productivity",
+      "plan": "Professional",
+      "price_per_seat_month": 10,
+      "list_price_per_seat_month": 12,
+      "seats_purchased": 30,
+      "billing_cycle": "Annual",
+      "contract_start": "2020-11-01",
+      "renewal_date": "2027-08-01",
+      "notice_period_days": 30,
+      "auto_renew": false,
+      "owner_department": "Marketing",
+      "notes": "Legacy note-taking; superseded by Notion.",
+      "archetype": "cut",
+      "trend": "declining",
+      "seasonality": null,
+      "pUtil": 0.04,
+      "intensity_min": 0.2,
+      "intensity_max": 0.5,
+      "replacement": "notion",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "sales": {
+          "license_prob": 0.01,
+          "util": 0.01
+        },
+        "marketing": {
+          "license_prob": 0.3,
+          "util": 0.1
+        },
+        "design": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "operations": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "customer_success": {
+          "license_prob": 0.01,
+          "util": 0.01
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.01
+        }
+      }
+    },
+    {
+      "id": "mattermost",
+      "vendor": "Mattermost",
+      "tool_name": "Mattermost",
+      "category": "Communication",
+      "plan": "Enterprise",
+      "price_per_seat_month": 8,
+      "list_price_per_seat_month": 8,
+      "seats_purchased": 30,
+      "billing_cycle": "Annual",
+      "contract_start": "2022-01-01",
+      "renewal_date": "2027-06-01",
+      "notice_period_days": 30,
+      "auto_renew": false,
+      "owner_department": "Engineering",
+      "notes": "Self-hosted chat pilot; lost to Slack/Teams.",
+      "archetype": "consolidate",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.25,
+      "intensity_min": 0.4,
+      "intensity_max": 0.7,
+      "group": "chat",
+      "winner": "slack",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.6,
+          "util": 0.35
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "marketing": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "design": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "operations": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "customer_success": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.01
+        }
+      }
+    },
+    {
+      "id": "ringcentral",
+      "vendor": "RingCentral",
+      "tool_name": "RingCentral",
+      "category": "Communication",
+      "plan": "Premium",
+      "price_per_seat_month": 25,
+      "list_price_per_seat_month": 25,
+      "seats_purchased": 25,
+      "billing_cycle": "Annual",
+      "contract_start": "2022-03-01",
+      "renewal_date": "2027-06-01",
+      "notice_period_days": 30,
+      "auto_renew": false,
+      "owner_department": "Sales",
+      "notes": "Video/phone line; lost to Zoom.",
+      "archetype": "consolidate",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.27,
+      "intensity_min": 0.35,
+      "intensity_max": 0.65,
+      "group": "video",
+      "winner": "zoom",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "sales": {
+          "license_prob": 0.7,
+          "util": 0.3
+        },
+        "marketing": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "design": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "operations": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "customer_success": {
+          "license_prob": 0.1,
+          "util": 0.1
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.01
+        }
+      }
+    },
+    {
+      "id": "webex",
+      "vendor": "Cisco",
+      "tool_name": "Webex",
+      "category": "Communication",
+      "plan": "Business",
+      "price_per_seat_month": 15,
+      "list_price_per_seat_month": 18,
+      "seats_purchased": 20,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-10-01",
+      "renewal_date": "2027-07-01",
+      "notice_period_days": 30,
+      "auto_renew": false,
+      "owner_department": "Customer Success",
+      "notes": "Legacy video conferencing; lost to Zoom.",
+      "archetype": "consolidate",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.42,
+      "intensity_min": 0.3,
+      "intensity_max": 0.6,
+      "group": "video",
+      "winner": "zoom",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "sales": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "marketing": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "design": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "operations": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "customer_success": {
+          "license_prob": 0.65,
+          "util": 0.25
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.01
+        }
+      }
+    },
+    {
+      "id": "zoom",
+      "vendor": "Zoom Video Communications",
+      "tool_name": "Zoom",
+      "category": "Communication",
+      "plan": "Business",
+      "price_per_seat_month": 20,
+      "list_price_per_seat_month": 20,
+      "seats_purchased": 120,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-01-20",
+      "renewal_date": "2027-03-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Winner of the video consolidation group.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.85,
+      "intensity_min": 0.45,
+      "intensity_max": 0.8,
+      "group": "video",
+      "winner": "zoom",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.5,
+          "util": 0.55
+        },
+        "sales": {
+          "license_prob": 0.55,
+          "util": 0.55
+        },
+        "marketing": {
+          "license_prob": 0.4,
+          "util": 0.5
+        },
+        "design": {
+          "license_prob": 0.3,
+          "util": 0.45
+        },
+        "operations": {
+          "license_prob": 0.45,
+          "util": 0.5
+        },
+        "customer_success": {
+          "license_prob": 0.6,
+          "util": 0.6
+        },
+        "finance": {
+          "license_prob": 0.2,
+          "util": 0.35
+        }
+      }
+    },
+    {
+      "id": "asana",
+      "vendor": "Asana Inc.",
+      "tool_name": "Asana",
+      "category": "Project Management",
+      "plan": "Business",
+      "price_per_seat_month": 24.53,
+      "list_price_per_seat_month": 30,
+      "seats_purchased": 55,
+      "billing_cycle": "Annual",
+      "contract_start": "2023-04-15",
+      "renewal_date": "2027-04-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Marketing",
+      "notes": "Overlaps with Jira for project tracking; Marketing prefers it but usage is falling.",
+      "archetype": "consolidate",
+      "trend": "declining",
+      "seasonality": null,
+      "pUtil": 0.48,
+      "intensity_min": 0.4,
+      "intensity_max": 0.7,
+      "group": "pm",
+      "winner": "jira",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "marketing": {
+          "license_prob": 0.75,
+          "util": 0.45
+        },
+        "design": {
+          "license_prob": 0.15,
+          "util": 0.2
+        },
+        "operations": {
+          "license_prob": 0.3,
+          "util": 0.3
+        },
+        "customer_success": {
+          "license_prob": 0.05,
+          "util": 0.08
+        },
+        "finance": {
+          "license_prob": 0.02,
+          "util": 0.02
+        }
+      }
+    },
+    {
+      "id": "monday",
+      "vendor": "Monday.com",
+      "tool_name": "Monday.com",
+      "category": "Project Management",
+      "plan": "Pro",
+      "price_per_seat_month": 20,
+      "list_price_per_seat_month": 24,
+      "seats_purchased": 35,
+      "billing_cycle": "Annual",
+      "contract_start": "2023-09-01",
+      "renewal_date": "2027-05-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Work OS pilot in Operations; superseded by Jira.",
+      "archetype": "consolidate",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.3,
+      "intensity_min": 0.4,
+      "intensity_max": 0.7,
+      "group": "pm",
+      "winner": "jira",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "marketing": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "design": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "operations": {
+          "license_prob": 0.8,
+          "util": 0.4
+        },
+        "customer_success": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "finance": {
+          "license_prob": 0.05,
+          "util": 0.05
+        }
+      }
+    },
+    {
+      "id": "okta",
+      "vendor": "Okta",
+      "tool_name": "Okta",
+      "category": "Security",
+      "plan": "Enterprise",
+      "price_per_seat_month": 22,
+      "list_price_per_seat_month": 20,
+      "seats_purchased": 150,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-04-01",
+      "renewal_date": "2027-01-15",
+      "notice_period_days": 60,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "Identity and access management. Price rose at last renewal; prior 15% multi-year discount on file.",
+      "archetype": "renegotiate",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.9,
+      "intensity_min": 0.65,
+      "intensity_max": 0.95,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.95,
+          "util": 0.92
+        },
+        "sales": {
+          "license_prob": 0.85,
+          "util": 0.85
+        },
+        "marketing": {
+          "license_prob": 0.8,
+          "util": 0.8
+        },
+        "design": {
+          "license_prob": 0.75,
+          "util": 0.75
+        },
+        "operations": {
+          "license_prob": 0.95,
+          "util": 0.9
+        },
+        "customer_success": {
+          "license_prob": 0.85,
+          "util": 0.85
+        },
+        "finance": {
+          "license_prob": 0.9,
+          "util": 0.88
+        }
+      }
+    },
+    {
+      "id": "servicenow",
+      "vendor": "ServiceNow",
+      "tool_name": "ServiceNow",
+      "category": "Security",
+      "plan": "Enterprise",
+      "price_per_seat_month": 150,
+      "list_price_per_seat_month": 120,
+      "seats_purchased": 40,
+      "billing_cycle": "Annual",
+      "contract_start": "2020-07-01",
+      "renewal_date": "2027-01-25",
+      "notice_period_days": 90,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "IT service management. Uplift applied at last renewal; prior 10% discount on file.",
+      "archetype": "renegotiate",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.93,
+      "intensity_min": 0.6,
+      "intensity_max": 0.9,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.2,
+          "util": 0.4
+        },
+        "sales": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "marketing": {
+          "license_prob": 0.01,
+          "util": 0.01
+        },
+        "design": {
+          "license_prob": 0.01,
+          "util": 0.01
+        },
+        "operations": {
+          "license_prob": 0.95,
+          "util": 0.95
+        },
+        "customer_success": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "finance": {
+          "license_prob": 0.05,
+          "util": 0.1
+        }
+      }
+    },
+    {
+      "id": "datadog",
+      "vendor": "Datadog",
+      "tool_name": "Datadog",
+      "category": "Analytics",
+      "plan": "Enterprise",
+      "price_per_seat_month": 30,
+      "list_price_per_seat_month": 25,
+      "seats_purchased": 30,
+      "billing_cycle": "Annual",
+      "contract_start": "2022-02-01",
+      "renewal_date": "2027-01-10",
+      "notice_period_days": 45,
+      "auto_renew": true,
+      "owner_department": "Engineering",
+      "notes": "Observability. Price per seat above list after uplift; prior 12% discount on file.",
+      "archetype": "renegotiate",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.92,
+      "intensity_min": 0.65,
+      "intensity_max": 0.95,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.95,
+          "util": 0.95
+        },
+        "sales": {
+          "license_prob": 0.01,
+          "util": 0.01
+        },
+        "marketing": {
+          "license_prob": 0.01,
+          "util": 0.01
+        },
+        "design": {
+          "license_prob": 0.01,
+          "util": 0.01
+        },
+        "operations": {
+          "license_prob": 0.2,
+          "util": 0.4
+        },
+        "customer_success": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "finance": {
+          "license_prob": 0.01,
+          "util": 0.01
+        }
+      }
+    },
+    {
+      "id": "workday",
+      "vendor": "Workday",
+      "tool_name": "Workday",
+      "category": "HR",
+      "plan": "Enterprise",
+      "price_per_seat_month": 40,
+      "list_price_per_seat_month": 35,
+      "seats_purchased": 150,
+      "billing_cycle": "Annual",
+      "contract_start": "2020-01-01",
+      "renewal_date": "2027-01-20",
+      "notice_period_days": 90,
+      "auto_renew": true,
+      "owner_department": "Operations",
+      "notes": "HRIS and finance system. Price rose at last renewal; prior 8% discount on file.",
+      "archetype": "renegotiate",
+      "trend": "flat",
+      "seasonality": null,
+      "pUtil": 0.88,
+      "intensity_min": 0.6,
+      "intensity_max": 0.9,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.8,
+          "util": 0.8
+        },
+        "sales": {
+          "license_prob": 0.75,
+          "util": 0.75
+        },
+        "marketing": {
+          "license_prob": 0.7,
+          "util": 0.7
+        },
+        "design": {
+          "license_prob": 0.65,
+          "util": 0.65
+        },
+        "operations": {
+          "license_prob": 0.95,
+          "util": 0.9
+        },
+        "customer_success": {
+          "license_prob": 0.8,
+          "util": 0.8
+        },
+        "finance": {
+          "license_prob": 0.95,
+          "util": 0.95
+        }
+      }
+    },
+    {
+      "id": "quickbooks",
+      "vendor": "Intuit",
+      "tool_name": "QuickBooks Online",
+      "category": "Finance",
+      "plan": "Advanced",
+      "price_per_seat_month": 45,
+      "list_price_per_seat_month": 60,
+      "seats_purchased": 15,
+      "billing_cycle": "Annual",
+      "contract_start": "2021-01-01",
+      "renewal_date": "2027-06-01",
+      "notice_period_days": 30,
+      "auto_renew": true,
+      "owner_department": "Finance",
+      "notes": "Finance system. Usage spikes at quarter-end; naive monthly average is misleading.",
+      "archetype": "keep",
+      "trend": "flat",
+      "seasonality": "quarter_end",
+      "pUtil": 0.9,
+      "intensity_min": 0.6,
+      "intensity_max": 0.95,
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "sales": {
+          "license_prob": 0.05,
+          "util": 0.05
+        },
+        "marketing": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "design": {
+          "license_prob": 0.01,
+          "util": 0.01
+        },
+        "operations": {
+          "license_prob": 0.1,
+          "util": 0.1
+        },
+        "customer_success": {
+          "license_prob": 0.02,
+          "util": 0.02
+        },
+        "finance": {
+          "license_prob": 0.95,
+          "util": 0.9
+        }
+      }
+    },
+    {
+      "id": "clickup",
+      "vendor": "ClickUp",
+      "tool_name": "ClickUp",
+      "category": "Project Management",
+      "plan": "Unlimited",
+      "price_per_seat_month": 18,
+      "list_price_per_seat_month": 18,
+      "seats_purchased": 30,
+      "billing_cycle": "Annual",
+      "contract_start": "2026-03-01",
+      "renewal_date": "2027-08-01",
+      "notice_period_days": 30,
+      "auto_renew": false,
+      "owner_department": "Operations",
+      "notes": "Newly adopted project tool, still ramping up. Low utilisation is not waste yet.",
+      "archetype": "keep",
+      "trend": "ramping",
+      "seasonality": null,
+      "pUtil": 0.95,
+      "intensity_min": 0.4,
+      "intensity_max": 0.75,
+      "adoption_month": "2026-03",
+      "affinity": {
+        "engineering": {
+          "license_prob": 0.2,
+          "util": 0.3
+        },
+        "sales": {
+          "license_prob": 0.05,
+          "util": 0.1
+        },
+        "marketing": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "design": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "operations": {
+          "license_prob": 0.75,
+          "util": 0.6
+        },
+        "customer_success": {
+          "license_prob": 0.1,
+          "util": 0.2
+        },
+        "finance": {
+          "license_prob": 0.05,
+          "util": 0.1
+        }
+      }
+    }
+  ]
+}
