@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Send, Sparkles, Bot, User, Brain, Trash2, Plus, ChevronRight, Info } from "lucide-react";
 import { Button, cn } from "../components/ui";
 import { useApp } from "../context/AppContext";
@@ -77,6 +77,16 @@ export default function AssistantPage() {
   const [isTyping, setIsTyping] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 
+  // Detect mobile (< 1024px) for responsive history panel behavior.
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    setIsMobile(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
   const [recalled, setRecalled] = useState<Memory[]>([]);
   const memoryContext = useMemo(() => recalled.slice(0, 6).map((m) => ({
     label: m.timestamp ? `Memory · ${m.timestamp.slice(0, 10)}` : "Memory · undated",
@@ -114,7 +124,7 @@ export default function AssistantPage() {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF3EE] text-[#3D5A49] px-2.5 py-1 text-xs font-medium ring-1 ring-inset ring-[#C7D9CC]">
@@ -125,16 +135,22 @@ export default function AssistantPage() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setShowHistory(v => !v)} className="lg:hidden">
-            {showHistory ? "Hide" : "Show"} history
+          <Button variant="secondary" size="sm" onClick={() => setShowHistory(v => !v)}>
+            {showHistory ? "Hide history" : "Show history"}
           </Button>
           <Button variant="secondary" size="sm" onClick={clearConversation}><Trash2 size={14} /> Clear conversation</Button>
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-5 lg:grid-cols-12">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-0 lg:grid-cols-12">
         {/* History panel */}
-        <div className={cn("lg:col-span-3 card min-h-0 overflow-y-auto p-4 flex flex-col", !showHistory && "hidden lg:flex")}>
+        {/* Desktop (lg+): column beside chat, toggleable. Mobile: overlay drawer when open. */}
+        <div className={cn(
+          "card min-h-0 overflow-y-auto p-4 flex flex-col z-20",
+          !showHistory && "hidden",
+          showHistory && "lg:col-span-3 lg:static lg:z-auto lg:border-r lg:border-slate-200",
+          showHistory && isMobile && "fixed inset-y-0 left-0 z-40 w-[280px] mt-0 rounded-none border-r border-slate-200 shadow-2xl"
+        )}>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-slate-900">This session</h3>
             <button onClick={clearConversation} className="p-1.5 rounded-md text-slate-400 hover:text-[#496B57] hover:bg-[#EDF3EE]" title="New conversation">
@@ -169,6 +185,11 @@ export default function AssistantPage() {
             <p className="mt-4 text-[11px] text-slate-400 leading-relaxed">Historical context is used to inform recommendations and is validated against current data before action.</p>
           </div>
         </div>
+
+        {/* Mobile overlay backdrop for history drawer */}
+        {showHistory && isMobile && (
+          <div className="fixed inset-0 z-30 bg-black/20 backdrop-blur-sm" onClick={() => setShowHistory(false)} />
+        )}
 
         {/* Chat area */}
         <div className="lg:col-span-9 card flex min-h-0 flex-col">
