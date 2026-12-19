@@ -1,0 +1,341 @@
+import { Link, useNavigate } from "react-router-dom";
+import {
+  ArrowRight, ShieldCheck, BarChart3, Brain, BellRing, Copy, TrendingDown, Bot,
+  CheckCircle2, Menu, X, Sparkles, LineChart, Wallet
+} from "lucide-react";
+import { useState } from "react";
+import { Logo } from "../components/Logo";
+import { Button } from "../components/ui";
+
+export default function LandingPage() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const navLink = (href: string, label: string) => (
+    <a href={href} onClick={() => setMobileOpen(false)} className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+      {label}
+    </a>
+  );
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Nav */}
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200/70">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between gap-4">
+            <Link to="/" className="flex items-center">
+              <Logo />
+            </Link>
+            <nav className="hidden md:flex items-center gap-8">
+              {navLink("#features", "Features")}
+              {navLink("#how", "How It Works")}
+              {navLink("#benefits", "Benefits")}
+            </nav>
+            <div className="hidden md:flex items-center gap-3">
+              <Link to="/login" className="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Login</Link>
+              <Button onClick={() => navigate("/signup")}>Get Started <ArrowRight size={16} /></Button>
+            </div>
+            <button className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg" onClick={() => setMobileOpen(v => !v)}>
+              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+        </div>
+        {mobileOpen && (
+          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4">
+            <div className="flex flex-col gap-3">
+              {navLink("#features", "Features")}
+              {navLink("#how", "How It Works")}
+              {navLink("#benefits", "Benefits")}
+            </div>
+            <div className="flex gap-3 pt-2">
+              <Link to="/login" className="flex-1 inline-flex justify-center rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700">Login</Link>
+              <Link to="/signup" className="flex-1 inline-flex justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white">Get Started</Link>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white">
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute -top-24 right-0 h-96 w-96 rounded-full bg-indigo-100/60 blur-3xl" />
+          <div className="absolute top-40 -left-20 h-72 w-72 rounded-full bg-sky-100/60 blur-3xl" />
+        </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-10 lg:pt-24 lg:pb-20">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="relative">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 mb-6">
+                <Sparkles size={14} />
+                Memory-powered subscription intelligence for modern teams
+              </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
+                Meet <span className="text-indigo-600">RE-KNEW</span> – Your Intelligent Subscription Management Agent.
+              </h1>
+              <p className="mt-6 text-lg text-slate-600 leading-relaxed max-w-xl">
+                Never lose track of a subscription decision again. RE-KNEW remembers your company's software history, analyses usage, identifies unnecessary expenses, and helps you make smarter subscription decisions.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Button onClick={() => navigate("/signup")} className="px-6 py-3 text-base">
+                  Get Started <ArrowRight size={18} />
+                </Button>
+                <Button variant="secondary" onClick={() => navigate("/login")} className="px-6 py-3 text-base">
+                  Login
+                </Button>
+              </div>
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500">
+                {["Persistent AI memory", "Usage-aware insights", "Admin-approved actions"].map((t) => (
+                  <span key={t} className="inline-flex items-center gap-2">
+                    <CheckCircle2 size={16} className="text-emerald-500" /> {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Dashboard preview mockup */}
+            <div className="relative">
+              <div className="rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/60 overflow-hidden">
+                <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+                  <div className="flex gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
+                  </div>
+                  <div className="ml-3 flex-1 rounded-md bg-white border border-slate-200 px-3 py-1 text-[11px] text-slate-400">
+                    app.re-knew.com/dashboard
+                  </div>
+                </div>
+                <div className="p-4 sm:p-5 bg-[#f6f8fb]">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {[
+                      { label: "Monthly Spend", value: "$35,059", color: "text-slate-900" },
+                      { label: "Active Subs", value: "12", color: "text-slate-900" },
+                      { label: "Unused Licenses", value: "167", color: "text-amber-600" },
+                      { label: "Potential Savings", value: "$5,669", color: "text-emerald-600" },
+                    ].map((k) => (
+                      <div key={k.label} className="bg-white rounded-xl border border-slate-200 p-3">
+                        <p className="text-[10px] font-medium text-slate-500 uppercase tracking-wide">{k.label}</p>
+                        <p className={`mt-1.5 text-lg font-semibold ${k.color}`}>{k.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 grid sm:grid-cols-5 gap-4">
+                    <div className="sm:col-span-3 bg-white rounded-xl border border-slate-200 p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="text-xs font-semibold text-slate-800">Subscription Spend Trend</p>
+                        <span className="text-[10px] text-slate-400">Last 6 months</span>
+                      </div>
+                      <div className="h-36 flex items-end gap-2">
+                        {[62, 68, 72, 74, 73, 75].map((h, i) => (
+                          <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                            <div className="w-full rounded-t-md bg-indigo-500/90" style={{ height: `${h}%` }} />
+                            <span className="text-[9px] text-slate-400">{["Jan","Feb","Mar","Apr","May","Jun"][i]}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="sm:col-span-2 bg-white rounded-xl border border-slate-200 p-4">
+                      <p className="text-xs font-semibold text-slate-800 mb-3">AI Insights</p>
+                      <div className="space-y-2.5">
+                        {[
+                          { dot: "bg-amber-500", text: "12 Zoom licenses underutilized" },
+                          { dot: "bg-rose-500", text: "Zoom renewal in 9 days" },
+                          { dot: "bg-emerald-500", text: "$5,669/mo savings identified" },
+                        ].map((ins, i) => (
+                          <div key={i} className="flex items-start gap-2">
+                            <span className={`mt-1 h-1.5 w-1.5 rounded-full ${ins.dot} flex-shrink-0`} />
+                            <p className="text-[11px] text-slate-600 leading-snug">{ins.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-4 rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2">
+                        <p className="text-[10px] text-indigo-700 font-medium flex items-center gap-1.5"><Brain size={12} /> Memory-aware recommendation ready</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -bottom-4 -left-4 hidden sm:flex items-center gap-3 rounded-xl bg-white border border-slate-200 shadow-lg px-4 py-3">
+                <div className="h-9 w-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><TrendingDown size={18} /></div>
+                <div>
+                  <p className="text-xs text-slate-500">Savings identified</p>
+                  <p className="text-sm font-semibold text-slate-900">$68,028 / year</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trusted by strip */}
+      <section className="border-y border-slate-200 bg-slate-50/70 py-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="text-center text-xs font-semibold tracking-widest text-slate-400 uppercase mb-5">Built for teams managing modern SaaS stacks</p>
+          <div className="flex flex-wrap justify-center items-center gap-x-10 gap-y-4 text-slate-400 font-semibold tracking-tight">
+            {["Slack", "Salesforce", "GitHub", "Figma", "Notion", "HubSpot", "Zoom"].map(n => (
+              <span key={n} className="text-sm sm:text-base">{n}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mx-auto text-center">
+            <p className="text-sm font-semibold text-indigo-600 mb-3">Features</p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Everything you need to control SaaS spend</h2>
+            <p className="mt-4 text-lg text-slate-600">One intelligent platform to monitor subscriptions, understand usage, and act with confidence.</p>
+          </div>
+          <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[
+              { icon: BarChart3, title: "Intelligent Subscription Monitoring", desc: "Track every subscription, cost, license, and renewal in one unified view." },
+              { icon: Brain, title: "Persistent AI Memory", desc: "The agent remembers past negotiations, decisions, and context to give better advice." },
+              { icon: LineChart, title: "Software Usage Analytics", desc: "See active users, utilization trends, and underused tools across departments." },
+              { icon: BellRing, title: "Renewal Deadline Tracking", desc: "Never miss a renewal or cancellation window with proactive alerts and calendar views." },
+              { icon: Copy, title: "Duplicate Tool Detection", desc: "Spot overlapping software and consolidate your stack to reduce waste." },
+              { icon: TrendingDown, title: "Cost Optimization", desc: "Identify unused licenses and savings opportunities backed by real usage data." },
+              { icon: Bot, title: "AI-Powered Vendor Negotiation Assistance", desc: "Draft negotiation emails and counter-offers using your historical pricing context." },
+              { icon: ShieldCheck, title: "Admin-Approved Actions", desc: "Recommendations stay transparent and safe. Nothing changes without your approval." },
+            ].map((f) => {
+              const Icon = f.icon;
+              return (
+                <div key={f.title} className="group rounded-2xl border border-slate-200 bg-white p-6 hover:shadow-lg hover:shadow-slate-200/50 hover:-translate-y-0.5 transition-all">
+                  <div className="h-11 w-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    <Icon size={22} />
+                  </div>
+                  <h3 className="text-base font-semibold text-slate-900">{f.title}</h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">{f.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="py-20 lg:py-24 bg-slate-50 border-y border-slate-200">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mx-auto text-center">
+            <p className="text-sm font-semibold text-indigo-600 mb-3">How it works</p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">From subscription chaos to clear decisions</h2>
+            <p className="mt-4 text-lg text-slate-600">Get up and running in minutes and let the AI do the heavy lifting.</p>
+          </div>
+          <div className="mt-14 grid md:grid-cols-3 gap-8">
+            {[
+              { step: "01", icon: Wallet, title: "Connect your subscriptions", desc: "Register your company's software tools, plans, costs, licenses, and renewal dates in one place." },
+              { step: "02", icon: Brain, title: "AI analyses usage and history", desc: "The agent reviews spend, utilization, and historical context to surface what matters most." },
+              { step: "03", icon: Sparkles, title: "Act on intelligent recommendations", desc: "Receive clear, evidence-backed recommendations and decide what to keep, renegotiate, or review." },
+            ].map((s) => {
+              const Icon = s.icon;
+              return (
+                <div key={s.step} className="relative bg-white rounded-2xl border border-slate-200 p-8">
+                  <div className="flex items-center gap-4 mb-5">
+                    <div className="h-12 w-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                      <Icon size={22} />
+                    </div>
+                    <span className="text-sm font-bold text-indigo-600 tracking-wider">STEP {s.step}</span>
+                  </div>
+                  <h3 className="text-xl font-semibold text-slate-900">{s.title}</h3>
+                  <p className="mt-3 text-slate-600 leading-relaxed">{s.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits */}
+      <section id="benefits" className="py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <p className="text-sm font-semibold text-indigo-600 mb-3">Why RE-KNEW</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Make every subscription decision defensible</h2>
+              <p className="mt-4 text-lg text-slate-600 leading-relaxed">
+                Stop guessing which tools are worth keeping. RE-KNEW combines real usage data with persistent memory so your team can cut waste without losing what works.
+              </p>
+              <div className="mt-8 space-y-5">
+                {[
+                  { title: "Remember what matters", desc: "Keep negotiation history, past discounts, and decision context in one place." },
+                  { title: "See the full picture", desc: "Understand cost, usage, and overlap across every department and tool." },
+                  { title: "Optimize with confidence", desc: "Get evidence-backed recommendations and keep humans in control of every action." },
+                ].map((b) => (
+                  <div key={b.title} className="flex gap-4">
+                    <div className="mt-0.5 h-6 w-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle2 size={14} />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-slate-900">{b.title}</p>
+                      <p className="text-sm text-slate-600 mt-1 leading-relaxed">{b.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-slate-900 rounded-2xl p-8 text-white shadow-xl">
+              <p className="text-sm font-medium text-indigo-300 mb-2">Sample AI insight</p>
+              <h3 className="text-xl font-semibold mb-6">"How much can we save this quarter?"</h3>
+              <div className="space-y-4">
+                {[
+                  { label: "Unused Zoom licenses (59 seats)", value: "$14,160/yr", tone: "text-amber-300" },
+                  { label: "Notion right-sizing (72 seats)", value: "$8,640/yr", tone: "text-amber-300" },
+                  { label: "Dropbox review (redundant storage)", value: "$18,000/yr", tone: "text-amber-300" },
+                  { label: "Grammarly low adoption", value: "$7,200/yr", tone: "text-amber-300" },
+                ].map((r) => (
+                  <div key={r.label} className="flex items-center justify-between gap-4 py-3 border-b border-slate-700/70 last:border-0">
+                    <span className="text-sm text-slate-300">{r.label}</span>
+                    <span className={`text-sm font-semibold ${r.tone}`}>{r.value}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-4 flex items-center justify-between">
+                <span className="text-sm text-emerald-100">Total identified opportunity</span>
+                <span className="text-xl font-bold text-emerald-300">$68,028/yr</span>
+              </div>
+              <p className="mt-4 text-xs text-slate-400 flex items-center gap-2"><Brain size={14} className="text-indigo-300" /> Based on usage data + historical subscription memory. Actions require admin approval.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl bg-indigo-600 px-8 py-12 md:px-12 md:py-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Ready to take control of your subscriptions?</h2>
+              <p className="mt-3 text-indigo-100 text-lg max-w-2xl">Bring clarity to your software stack with an AI agent that remembers, analyses, and helps you optimize.</p>
+            </div>
+            <div className="flex gap-3 flex-shrink-0">
+              <button onClick={() => navigate("/signup")} className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 transition-colors">
+                Get Started <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-200 bg-white py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div>
+              <Logo />
+              <p className="mt-3 text-sm text-slate-500 max-w-sm">RE-KNEW is an intelligent, memory-powered subscription management AI agent for modern enterprises.</p>
+            </div>
+            <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-slate-600">
+              <a href="#features" className="hover:text-slate-900">Features</a>
+              <a href="#how" className="hover:text-slate-900">How It Works</a>
+              <a href="#benefits" className="hover:text-slate-900">Benefits</a>
+              <Link to="/login" className="hover:text-slate-900">Login</Link>
+            </div>
+          </div>
+          <div className="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span>© 2026 RE-KNEW. All rights reserved.</span>
+            <span>Remember Better. Spend Smarter.</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
