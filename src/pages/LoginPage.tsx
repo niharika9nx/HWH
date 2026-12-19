@@ -33,7 +33,7 @@ export default function LoginPage() {
     }
     setLoading(true);
     login(email.trim(), password)
-      .then(() => navigate("/app/dashboard"))
+      .then(() => navigate("/app/assistant"))
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   };

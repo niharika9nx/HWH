@@ -91,6 +91,26 @@ await step("session survives a reload", async () => {
   assert(page.url().includes("/app/dashboard"), "lost session on reload");
 });
 
+await step("authenticated user can view the landing page, CTA opens the dashboard", async () => {
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  assert(new URL(page.url()).pathname === "/", `expected to stay on /, got ${page.url()}`);
+  const t = await bodyText();
+  assert(t.includes("Go to Dashboard"), "landing does not offer the dashboard to a signed-in user");
+  assert(!t.includes("Get Started"), "signed-in user still sees anonymous Get Started CTAs");
+  await page.getByRole("button", { name: "Go to Dashboard" }).first().click();
+  await page.waitForURL("**/app/dashboard", { timeout: 10_000 });
+});
+
+await step("authenticated user visiting /login is redirected to the dashboard", async () => {
+  await page.goto(BASE + "/login", { waitUntil: "domcontentloaded" });
+  await page.waitForURL("**/app/dashboard", { timeout: 5_000 });
+});
+
+await step("authenticated user visiting /signup is redirected to the dashboard", async () => {
+  await page.goto(BASE + "/signup", { waitUntil: "domcontentloaded" });
+  await page.waitForURL("**/app/dashboard", { timeout: 5_000 });
+});
+
 const pages = [
   ["/app/dashboard", [], "03-dashboard"],
   ["/app/tools", ["Okta", "Slack"], "04-tools"],
@@ -193,6 +213,16 @@ await step("logout ends the session, login works again", async () => {
   await page.fill('input[type="password"]', password);
   await page.click('button[type="submit"]');
   await page.waitForURL("**/app/dashboard", { timeout: 10_000 });
+});
+
+await step("expired session: landing Get Started goes to login", async () => {
+  await page.evaluate(() => fetch("/api/auth/logout", { method: "POST" }));
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  assert(new URL(page.url()).pathname === "/", `expected to stay on /, got ${page.url()}`);
+  const t = await bodyText();
+  assert(t.includes("Get Started"), "anonymous landing is missing Get Started");
+  await page.getByRole("button", { name: /Get Started/ }).first().click();
+  await page.waitForURL("**/login", { timeout: 10_000 });
 });
 
 await step("no browser console errors", async () => {

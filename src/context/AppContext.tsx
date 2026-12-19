@@ -23,6 +23,8 @@ interface AppState {
   company: CompanyInfo | null;
   /** Optimistic decision overlay, so the UI updates before the refetch. */
   recommendationDecisions: Record<string, RecommendationDecisionStatus>;
+  /** Re-validates the session against the server; true if a user is signed in. */
+  refreshSession: () => Promise<boolean>;
   login: (email: string, password: string) => Promise<void>;
   signup: (input: { name: string; email: string; password: string; title?: string }) => Promise<void>;
   logout: () => Promise<void>;
@@ -35,9 +37,14 @@ interface AppState {
 const AppContext = createContext<AppState | null>(null);
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
-const toAdmin = (u: ApiUser | null): Admin => ({
-  name: u?.name ?? "", email: u?.email ?? "", phone: u?.phone ?? "", title: u?.title ?? "", avatar: initials(u?.name ?? ""),
-});
+/** The seeded demo account was stored as "Demo Admin"; display it as "User" (existing DBs are not re-seeded). */
+const displayName = (name: string) => (name.trim().toLowerCase() === "demo admin" ? "User" : name);
+const toAdmin = (u: ApiUser | null): Admin => {
+  const name = displayName(u?.name ?? "");
+  return {
+    name, email: u?.email ?? "", phone: u?.phone ?? "", title: u?.title ?? "", avatar: initials(name),
+  };
+};
 
 function toCompany(c: any): CompanyInfo {
   return {
@@ -62,15 +69,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCompany(toCompany(await apiFetch<any>("/api/company")));
   }, []);
 
+  const refreshSession = useCallback(async (): Promise<boolean> => {
+    try {
+      const r = await apiFetch<{ user: ApiUser }>("/api/auth/me");
+      setUser(r.user);
+      return true;
+    } catch {
+      setUser(null);
+      return false;
+    } finally {
+      setAuthChecked(true);
+    }
+  }, []);
+
   useEffect(() => {
-    apiFetch<{ user: ApiUser }>("/api/auth/me")
-      .then((r) => setUser(r.user))
-      .catch(() => setUser(null))
-      .finally(() => setAuthChecked(true));
+    void refreshSession();
     const onUnauthorized = () => setUser(null);
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
-  }, []);
+  }, [refreshSession]);
 
   useEffect(() => {
     if (user) refreshCompany().catch(() => setCompany(null));
@@ -83,6 +100,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     admin: toAdmin(user),
     company,
     recommendationDecisions: decisions,
+    refreshSession,
     login: async (email, password) => {
       const r = await apiFetch<{ user: ApiUser }>("/api/auth/login", json({ email, password }));
       setUser(r.user);
@@ -108,7 +126,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     refreshCompany,
     setRecommendationStatus: (id, status) => setDecisions((prev) => ({ ...prev, [id]: status })),
-  }), [user, authChecked, company, decisions, refreshCompany]);
+  }), [user, authChecked, company, decisions, refreshCompany, refreshSession]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

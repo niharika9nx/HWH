@@ -85,6 +85,6 @@ export const DEMO_PASSWORD = "admin123";
 export function seedDemoAccount(store: Store): boolean {
   if (store.prepare(`SELECT 1 FROM users WHERE email = ?`).get(DEMO_EMAIL)) return false;
   store.prepare(`INSERT INTO users (email, name, title, phone, password_hash) VALUES (?, ?, ?, ?, ?)`)
-    .run(DEMO_EMAIL, "Demo Admin", "IT & Operations Administrator", "", hashPassword(DEMO_PASSWORD));
+    .run(DEMO_EMAIL, "User", "IT & Operations Administrator", "", hashPassword(DEMO_PASSWORD));
   return true;
 }

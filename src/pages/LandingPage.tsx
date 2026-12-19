@@ -6,10 +6,23 @@ import {
 import { useState } from "react";
 import { Logo } from "../components/Logo";
 import { Button } from "../components/ui";
+import { useApp } from "../context/AppContext";
 
 export default function LandingPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const { isAuthenticated, authChecked, refreshSession } = useApp();
+
+  // Re-validate the session at click time (it may have expired while on
+  // this page): live session -> dashboard, new/expired -> login.
+  const goGetStarted = async () => {
+    if (await refreshSession()) navigate("/app/assistant");
+    else navigate("/login");
+  };
+
+  if (!authChecked) {
+    return <div className="min-h-screen flex items-center justify-center bg-[#F3F6F1] text-sm text-slate-500">Loading…</div>;
+  }
 
   const navLink = (href: string, label: string) => (
     <a href={href} onClick={() => setMobileOpen(false)} className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
@@ -32,8 +45,14 @@ export default function LandingPage() {
               {navLink("#benefits", "Benefits")}
             </nav>
             <div className="hidden lg:flex items-center gap-3">
-              <Link to="/login" className="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Login</Link>
-              <Button onClick={() => navigate("/signup")}>Get Started <ArrowRight size={16} /></Button>
+              {isAuthenticated ? (
+                <Button onClick={() => void goGetStarted()}>Go to Dashboard <ArrowRight size={16} /></Button>
+              ) : (
+                <>
+                  <Link to="/login" className="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Login</Link>
+                  <Button onClick={() => void goGetStarted()}>Get Started <ArrowRight size={16} /></Button>
+                </>
+              )}
             </div>
             <button className="lg:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg" onClick={() => setMobileOpen(v => !v)}>
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -48,8 +67,14 @@ export default function LandingPage() {
               {navLink("#benefits", "Benefits")}
             </div>
             <div className="flex gap-3 pt-2">
-              <Link to="/login" className="flex-1 inline-flex justify-center rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700">Login</Link>
-              <Link to="/signup" className="flex-1 inline-flex justify-center rounded-lg bg-[#496B57] px-4 py-2.5 text-sm font-medium text-white">Get Started</Link>
+              {isAuthenticated ? (
+                <button onClick={() => { setMobileOpen(false); void goGetStarted(); }} className="flex-1 inline-flex justify-center rounded-lg bg-[#496B57] px-4 py-2.5 text-sm font-medium text-white">Go to Dashboard</button>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 inline-flex justify-center rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700">Login</Link>
+                  <button onClick={() => { setMobileOpen(false); void goGetStarted(); }} className="flex-1 inline-flex justify-center rounded-lg bg-[#496B57] px-4 py-2.5 text-sm font-medium text-white">Get Started</button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -75,12 +100,14 @@ export default function LandingPage() {
                 Never lose track of a subscription decision again. RE-KNEW remembers your company's software history, analyses usage, identifies unnecessary expenses, and helps you make smarter subscription decisions.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Button onClick={() => navigate("/signup")} className="px-6 py-3 text-base">
-                  Get Started <ArrowRight size={18} />
+                <Button onClick={() => void goGetStarted()} className="px-6 py-3 text-base">
+                  {isAuthenticated ? "Go to Dashboard" : "Get Started"} <ArrowRight size={18} />
                 </Button>
-                <Button variant="secondary" onClick={() => navigate("/login")} className="px-6 py-3 text-base">
-                  Login
-                </Button>
+                {!isAuthenticated && (
+                  <Button variant="secondary" onClick={() => navigate("/login")} className="px-6 py-3 text-base">
+                    Login
+                  </Button>
+                )}
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500">
                 {["Persistent AI memory", "Usage-aware insights", "Admin-approved actions"].map((t) => (
@@ -307,8 +334,8 @@ export default function LandingPage() {
               <p className="mt-3 text-[#C7D9CC] text-lg max-w-2xl">Bring clarity to your software stack with an AI agent that remembers, analyses, and helps you optimize.</p>
             </div>
             <div className="flex gap-3 flex-shrink-0">
-              <button onClick={() => navigate("/signup")} className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#3D5A49] hover:bg-[#EDF3EE] transition-colors">
-                Get Started <ArrowRight size={16} />
+              <button onClick={() => void goGetStarted()} className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#3D5A49] hover:bg-[#EDF3EE] transition-colors">
+                {isAuthenticated ? "Go to Dashboard" : "Get Started"} <ArrowRight size={16} />
               </button>
             </div>
           </div>
@@ -327,7 +354,11 @@ export default function LandingPage() {
               <a href="#features" className="hover:text-slate-900">Features</a>
               <a href="#how" className="hover:text-slate-900">How It Works</a>
               <a href="#benefits" className="hover:text-slate-900">Benefits</a>
-              <Link to="/login" className="hover:text-slate-900">Login</Link>
+              {isAuthenticated ? (
+                <Link to="/app/dashboard" className="hover:text-slate-900">Dashboard</Link>
+              ) : (
+                <Link to="/login" className="hover:text-slate-900">Login</Link>
+              )}
             </div>
           </div>
           <div className="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">

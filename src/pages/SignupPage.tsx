@@ -31,7 +31,7 @@ export default function SignupPage() {
     if (!agree) return setError("Please agree to the Terms and Privacy Policy to continue.");
     setLoading(true);
     signup({ name: form.name.trim(), email: form.email.trim(), password: form.password, title: form.title.trim() })
-      .then(() => navigate("/app/dashboard"))
+      .then(() => navigate("/app/assistant"))
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   };

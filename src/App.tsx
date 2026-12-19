@@ -42,8 +42,15 @@ function Protected({ children }: { children: ReactNode }) {
 function PublicOnly({ children }: { children: ReactNode }) {
   const { isAuthenticated, authChecked } = useApp();
   if (!authChecked) return <Splash />;
-  if (isAuthenticated) return <Navigate to="/app/dashboard" replace />;
+  if (isAuthenticated) return <Navigate to="/app/assistant" replace />;
   return <>{children}</>;
+}
+
+/** Unknown paths: home page for anonymous visitors, dashboard when signed in. */
+function CatchAll() {
+  const { isAuthenticated, authChecked } = useApp();
+  if (!authChecked) return <Splash />;
+  return <Navigate to={isAuthenticated ? "/app/assistant" : "/"} replace />;
 }
 
 export default function App() {
@@ -51,12 +58,12 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<PublicOnly><LandingPage /></PublicOnly>} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
         <Route path="/signup" element={<PublicOnly><SignupPage /></PublicOnly>} />
 
         <Route path="/app" element={<Protected><AppLayout /></Protected>}>
-          <Route index element={<Navigate to="/app/dashboard" replace />} />
+          <Route index element={<Navigate to="/app/assistant" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="assistant" element={<AssistantPage />} />
           <Route path="company" element={<CompanyPage />} />
@@ -70,7 +77,7 @@ export default function App() {
           <Route path="settings" element={<SettingsPage />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<CatchAll />} />
       </Routes>
     </>
   );
