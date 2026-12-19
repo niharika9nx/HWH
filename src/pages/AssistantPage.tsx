@@ -96,7 +96,7 @@ export default function AssistantPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(true);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [recalled, setRecalled] = useState<Memory[]>([]);
 
   const active = conversations.find((c) => c.id === activeId) ?? conversations[0];
@@ -289,35 +289,50 @@ export default function AssistantPage() {
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
           placeholder="Ask about subscriptions, renewals, usage, or savings..."
           rows={1}
-          className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] min-h-[40px] max-h-[200px] overflow-y-auto"
+          className={cn("w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] min-h-[52px] max-h-[200px] overflow-y-auto", isEmptyState && !input.trim() && "rk-composer-glow")}
         />
       </div>
-      <button onClick={() => send()} disabled={isTyping || !input.trim()} className="h-10 w-10 flex items-center justify-center rounded-lg bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
-        <Send size={16} />
+      <button onClick={() => send()} disabled={isTyping || !input.trim()} className="h-[52px] w-[52px] flex items-center justify-center rounded-xl bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
+        <Send size={20} />
       </button>
     </div>
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col">
+    <div className="flex h-full min-h-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-2">
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={clearConversation}><Trash2 size={14} /> New conversation</Button>
+          <Button variant="secondary" size="sm" onClick={newConversation}><Trash2 size={14} /> New conversation</Button>
         </div>
+        <button
+          onClick={() => setHistoryOpen((v) => !v)}
+          title={historyOpen ? "Hide chat history" : "Show chat history"}
+          aria-label="Toggle chat history"
+          aria-pressed={historyOpen}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-[#496B57] hover:text-[#496B57]"
+        >
+          <PanelRight size={16} />
+        </button>
       </div>
 
       {isEmptyState ? (
-        <div className="flex min-h-0 flex-1 items-center justify-center px-4 sm:px-6">
-          <div className="w-full max-w-2xl text-center">
-            <h1 className="mb-6 text-[28px] font-semibold tracking-tight text-slate-900 sm:text-[32px]">
-              Hello {firstName}
+        <div className="no-scrollbar relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+          <span aria-hidden="true" className="rk-orb" style={{ width: 340, height: 340, top: "10%", left: "6%", background: "rgba(169, 189, 169, 0.55)", ["--rk-duration" as string]: "11s" } as React.CSSProperties} />
+          <span aria-hidden="true" className="rk-orb" style={{ width: 280, height: 280, bottom: "8%", right: "8%", background: "rgba(242, 154, 98, 0.32)", ["--rk-duration" as string]: "13s", ["--rk-delay" as string]: "1.2s" } as React.CSSProperties} />
+          <div className="relative z-10 mx-auto flex min-h-[118%] w-full max-w-3xl flex-col items-center justify-center px-4 pb-[30vh] pt-10 text-center sm:px-6">
+            <h1 className="mb-8 text-[36px] font-semibold tracking-tight text-slate-900 sm:text-[48px]">
+              <span className="rk-assistant-rise inline-block">Hello</span>{" "}
+              <span className="rk-assistant-rise inline-block text-[#496B57]" style={{ animationDelay: "140ms" }}>{firstName}</span>
             </h1>
-            {composer}
+            <div className="rk-assistant-rise" style={{ animationDelay: "260ms" }}>
+              {composer}
+            </div>
           </div>
         </div>
       ) : (
         <>
-          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+          <div ref={scrollRef} className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6">
               {messages.map(renderMessage)}
               {isTyping && (
@@ -338,6 +353,72 @@ export default function AssistantPage() {
             </div>
           </div>
         </>
+      )}
+      </div>
+
+      {historyOpen && (
+        <div className="fixed inset-0 z-30 bg-black/20 sm:hidden" onClick={() => setHistoryOpen(false)} />
+      )}
+      {historyOpen && (
+        <aside className="fixed inset-y-0 right-0 z-40 flex w-[min(85vw,360px)] shrink-0 flex-col border-l border-[#DFE7DE] bg-white/95 shadow-2xl backdrop-blur-xl sm:static sm:z-auto sm:w-[360px] sm:shadow-none">
+          <div className="flex h-[52px] shrink-0 items-center justify-between border-b border-slate-200 px-4">
+            <h3 className="text-sm font-semibold text-slate-900">Chat history</h3>
+            <div className="flex items-center gap-1">
+              <button onClick={newConversation} title="New conversation" aria-label="New conversation" className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-[#EDF3EE] hover:text-[#496B57]">
+                <Plus size={16} />
+              </button>
+              <button onClick={() => setHistoryOpen(false)} title="Collapse history" aria-label="Collapse history" className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-[#EDF3EE] hover:text-[#496B57]">
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <div className="space-y-1">
+              {sortedConversations.map((c) => (
+                <div
+                  key={c.id}
+                  className={cn(
+                    "group relative rounded-lg border border-transparent",
+                    c.id === active?.id ? "border-[#C7D9CC] bg-[#EDF3EE]" : "hover:bg-slate-50"
+                  )}
+                >
+                  <button onClick={() => selectConversation(c.id)} className="w-full px-3 py-2 text-left">
+                    <p className="truncate pr-6 text-sm text-slate-800">{c.title || "New conversation"}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {new Date(c.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      {" · "}
+                      {c.messages.filter((m) => m.role === "user").length} messages
+                    </p>
+                  </button>
+                  <button
+                    onClick={() => deleteConversation(c.id)}
+                    title="Delete conversation"
+                    aria-label="Delete conversation"
+                    className="absolute right-2 top-2 rounded-md p-1 text-slate-400 opacity-0 transition-opacity hover:bg-white hover:text-rose-600 group-hover:opacity-100"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 border-t border-slate-200 pt-4">
+              <h4 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500"><Brain size={13} /> Memory context</h4>
+              <div className="space-y-3">
+                {memoryContext.length === 0 && (
+                  <p className="text-xs text-slate-500">Ask a question to see the history RE-KNEW recalls from memory.</p>
+                )}
+                {memoryContext.map((m, i) => (
+                  <div key={i} className="text-xs">
+                    <p className="font-medium text-slate-700">{m.label}</p>
+                    <p className="text-slate-500 mt-0.5 leading-relaxed">{m.value}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-[11px] text-slate-400 leading-relaxed">Historical context is used to inform recommendations and is validated against current data before action.</p>
+            </div>
+          </div>
+        </aside>
       )}
     </div>
   );

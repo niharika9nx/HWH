@@ -257,7 +257,7 @@ export default function DashboardPage() {
                     labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName || ""}
                     contentStyle={{ borderRadius: 12, border: "1px solid #DFE7DE", fontSize: 12 }}
                   />
-                  <Bar dataKey="utilization" name="Utilization" radius={[6, 6, 0, 0]} barSize={22}>
+                  <Bar dataKey="utilization" name="Utilization" radius={[10, 10, 0, 0]} barSize={22}>
                     {usageByTool.map((entry) => (
                       <Cell
                         key={entry.fullName}
@@ -362,7 +362,7 @@ export default function DashboardPage() {
           <SectionHeader title="Overlap by category" subtitle="Categories with more than one tool — candidates for consolidation review." />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {overlapGroups.map((g) => (
-              <div key={g.category} className="rounded-[16px] border border-slate-200/70 bg-white/40 p-5">
+              <div key={g.category} className="rounded-[20px] border border-slate-200/70 bg-white/40 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold text-slate-900 text-sm">{g.category}</p>

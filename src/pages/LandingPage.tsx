@@ -89,17 +89,24 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-10 lg:pt-24 lg:pb-20">
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
             <div className="relative min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C7D9CC] bg-[#EDF3EE] px-3 py-1 text-xs font-medium text-[#3D5A49] mb-6">
+              <div className="rk-enter inline-flex items-center gap-2 rounded-full border border-[#C7D9CC] bg-[#EDF3EE] px-3 py-1 text-xs font-medium text-[#3D5A49] mb-6" style={{ ["--rk-delay" as string]: "40ms" } as React.CSSProperties}>
                 <Sparkles size={14} />
                 Memory-powered subscription intelligence for modern teams
               </div>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-900 leading-[1.08]">
-                Meet <span className="text-[#496B57]">RE-KNEW</span> - Your Intelligent Subscription Management Agent.
+                <span className="rk-enter inline-block" style={{ ["--rk-delay" as string]: "120ms" } as React.CSSProperties}>Meet</span>{" "}
+                <span className="rk-enter inline-block text-[#496B57]" style={{ ["--rk-delay" as string]: "200ms" } as React.CSSProperties}>RE-KNEW</span>{" "}
+                <span className="rk-enter inline-block" style={{ ["--rk-delay" as string]: "280ms" } as React.CSSProperties}>-</span>{" "}
+                <span className="rk-enter inline-block" style={{ ["--rk-delay" as string]: "360ms" } as React.CSSProperties}>Your</span>{" "}
+                <span className="rk-enter inline-block" style={{ ["--rk-delay" as string]: "440ms" } as React.CSSProperties}>Intelligent</span>{" "}
+                <span className="rk-enter inline-block" style={{ ["--rk-delay" as string]: "520ms" } as React.CSSProperties}>Subscription</span>{" "}
+                <span className="rk-enter inline-block" style={{ ["--rk-delay" as string]: "600ms" } as React.CSSProperties}>Management</span>{" "}
+                <span className="rk-enter inline-block" style={{ ["--rk-delay" as string]: "680ms" } as React.CSSProperties}>Agent.</span>
               </h1>
-              <p className="mt-6 text-lg text-slate-600 leading-relaxed max-w-xl">
+              <p className="rk-enter mt-6 text-lg text-slate-600 leading-relaxed max-w-xl" style={{ ["--rk-delay" as string]: "760ms" } as React.CSSProperties}>
                 Never lose track of a subscription decision again. RE-KNEW remembers your company's software history, analyses usage, identifies unnecessary expenses, and helps you make smarter subscription decisions.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="rk-enter mt-8 flex flex-wrap items-center gap-4" style={{ ["--rk-delay" as string]: "880ms" } as React.CSSProperties}>
                 <Button onClick={() => void goGetStarted()} className="px-6 py-3 text-base">
                   {isAuthenticated ? "Go to Dashboard" : "Get Started"} <ArrowRight size={18} />
                 </Button>
@@ -109,7 +116,7 @@ export default function LandingPage() {
                   </Button>
                 )}
               </div>
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500">
+              <div className="rk-enter mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500" style={{ ["--rk-delay" as string]: "1000ms" } as React.CSSProperties}>
                 {["Persistent AI memory", "Usage-aware insights", "Admin-approved actions"].map((t) => (
                   <span key={t} className="inline-flex items-center gap-2">
                     <CheckCircle2 size={16} className="text-[#496B57]" /> {t}
@@ -119,7 +126,7 @@ export default function LandingPage() {
             </div>
 
             {/* Dashboard preview mockup */}
-            <div className="relative min-w-0">
+            <div className="rk-enter relative min-w-0" style={{ ["--rk-delay" as string]: "350ms" } as React.CSSProperties}>
               <div className="rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/60 overflow-hidden">
                 <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
                   <div className="flex gap-1.5">

@@ -66,7 +66,7 @@ export function SectionHeader({ title, subtitle, action }: { title: string; subt
 }
 
 export function Button({ children, variant = "primary", size = "md", className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" }) {
-  const base = "inline-flex items-center justify-center gap-2 rounded-[12px] font-medium transition-all duration-200 focus-ring disabled:opacity-50 disabled:cursor-not-allowed";
+  const base = "inline-flex items-center justify-center gap-2 rounded-[16px] font-medium transition-all duration-200 focus-ring disabled:opacity-50 disabled:cursor-not-allowed";
   const sizes = { sm: "px-3 py-2 text-sm", md: "px-4 py-2.5 text-sm" };
   const variants = {
     primary: "bg-[#496B57] text-white hover:bg-[#3D5A49] shadow-sm shadow-[#496B57]/15",
@@ -78,11 +78,11 @@ export function Button({ children, variant = "primary", size = "md", className, 
 }
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cn("w-full rounded-[12px] border border-[#DFE7DE] bg-white/80 px-3.5 py-2.5 text-sm text-[#263B31] placeholder:text-[#A5B0A7] focus:outline-none focus:ring-2 focus:ring-[#496B57]/15 focus:border-[#496B57] transition-all duration-200", props.className)} />;
+  return <input {...props} className={cn("w-full rounded-[16px] border border-[#DFE7DE] bg-white/80 px-3.5 py-2.5 text-sm text-[#263B31] placeholder:text-[#A5B0A7] focus:outline-none focus:ring-2 focus:ring-[#496B57]/15 focus:border-[#496B57] transition-all duration-200", props.className)} />;
 }
 
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cn("rounded-[12px] border border-[#DFE7DE] bg-white/80 px-3.5 py-2.5 text-sm text-[#263B31] focus:outline-none focus:ring-2 focus:ring-[#496B57]/15 focus:border-[#496B57] transition-all duration-200", props.className)} />;
+  return <select {...props} className={cn("rounded-[16px] border border-[#DFE7DE] bg-white/80 px-3.5 py-2.5 text-sm text-[#263B31] focus:outline-none focus:ring-2 focus:ring-[#496B57]/15 focus:border-[#496B57] transition-all duration-200", props.className)} />;
 }
 
 export function EmptyState({ icon: Icon, title, description, action }: { icon: LucideIcon; title: string; description: string; action?: ReactNode }) {
@@ -110,7 +110,7 @@ export function Modal({ open, title, onClose, children, wide }: { open: boolean;
       <div className={cn("relative w-full card p-7 animate-fade-in max-h-[90vh] overflow-auto", wide ? "max-w-2xl" : "max-w-lg")}>
         <div className="flex items-start justify-between gap-4 mb-6">
           <h3 className="text-lg font-semibold text-[#263B31] tracking-tight">{title}</h3>
-          <button onClick={onClose} className="text-[#849087] hover:text-[#263B31] p-1.5 -mr-1 rounded-[10px] hover:bg-[#F3F6F1] transition-colors duration-200" aria-label="Close">
+          <button onClick={onClose} className="text-[#849087] hover:text-[#263B31] p-1.5 -mr-1 rounded-[14px] hover:bg-[#F3F6F1] transition-colors duration-200" aria-label="Close">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>

@@ -13,6 +13,13 @@
   --color-muted: #849087;
   --color-soft-border: #DFE7DE;
   --color-warm-white: #FFFFFF;
+  /* Rounder corners app-wide (Tailwind v4 radius scale) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
   /* Map existing utility names to the new palette so all screens stay consistent */
   --color-navy-950: #263B31;
   --color-navy-900: #2F4438;
@@ -88,7 +95,7 @@ body {
 .card {
   background: rgba(255, 255, 255, 0.74);
   border: 1px solid rgba(223, 231, 222, 0.9);
-  border-radius: 20px;
+  border-radius: 24px;
   box-shadow: 0 1px 2px rgba(38, 59, 49, 0.03), 0 12px 30px rgba(73, 107, 87, 0.06);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -97,6 +104,7 @@ body {
 .glass-panel {
   background: rgba(255, 255, 255, 0.68);
   border: 1px solid rgba(223, 231, 222, 0.9);
+  border-radius: 24px;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -331,11 +339,39 @@ html.rk-smooth-scroll {
   animation: fadeSlideIn 200ms ease-out;
 }
 
+/* Scrollable without visible scrollbar (wheel / touchpad / touch still work) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Assistant empty-state motion */
+@keyframes rk-assistant-rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.rk-assistant-rise {
+  animation: rk-assistant-rise 700ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes rk-composer-glow {
+  0%, 100% { box-shadow: 0 1px 2px rgba(38, 59, 49, 0.04); }
+  50% { box-shadow: 0 0 0 4px rgba(73, 107, 87, 0.08), 0 10px 24px rgba(73, 107, 87, 0.10); }
+}
+.rk-composer-glow {
+  animation: rk-composer-glow 3.4s ease-in-out infinite;
+}
+
 .skeleton {
   background: linear-gradient(90deg, #eef2f7 25%, #f6f8fb 37%, #eef2f7 63%);
   background-size: 400% 100%;
   animation: shimmer 1.2s ease-in-out infinite;
-  border-radius: 10px;
+  border-radius: 16px;
 }
 @keyframes shimmer {
   0% { background-position: 100% 0; }
