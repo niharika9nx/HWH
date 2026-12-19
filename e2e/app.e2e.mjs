@@ -76,7 +76,7 @@ await step("signup creates an account and opens the dashboard", async () => {
   await page.locator('input[autocomplete="new-password"]').nth(1).fill(password);
   await page.check('input[type="checkbox"]');
   await page.click('button[type="submit"]');
-  await page.waitForURL("**/app/dashboard", { timeout: 10_000 });
+  await page.waitForURL("**/app/assistant", { timeout: 10_000 });
   await page.waitForLoadState("networkidle");
   await noErrorBanner();
   await page.getByText("E2E Admin").first().waitFor({ timeout: 5000 });
@@ -88,27 +88,27 @@ await step("signup creates an account and opens the dashboard", async () => {
 
 await step("session survives a reload", async () => {
   await page.reload({ waitUntil: "networkidle" });
-  assert(page.url().includes("/app/dashboard"), "lost session on reload");
+  assert(page.url().includes("/app/assistant"), "lost session on reload");
 });
 
-await step("authenticated user can view the landing page, CTA opens the dashboard", async () => {
+await step("authenticated user can view the landing page, CTA opens the app", async () => {
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   assert(new URL(page.url()).pathname === "/", `expected to stay on /, got ${page.url()}`);
   const t = await bodyText();
   assert(t.includes("Go to Dashboard"), "landing does not offer the dashboard to a signed-in user");
   assert(!t.includes("Get Started"), "signed-in user still sees anonymous Get Started CTAs");
   await page.getByRole("button", { name: "Go to Dashboard" }).first().click();
-  await page.waitForURL("**/app/dashboard", { timeout: 10_000 });
+  await page.waitForURL("**/app/assistant", { timeout: 10_000 });
 });
 
-await step("authenticated user visiting /login is redirected to the dashboard", async () => {
+await step("authenticated user visiting /login is redirected into the app", async () => {
   await page.goto(BASE + "/login", { waitUntil: "domcontentloaded" });
-  await page.waitForURL("**/app/dashboard", { timeout: 5_000 });
+  await page.waitForURL("**/app/assistant", { timeout: 5_000 });
 });
 
-await step("authenticated user visiting /signup is redirected to the dashboard", async () => {
+await step("authenticated user visiting /signup is redirected into the app", async () => {
   await page.goto(BASE + "/signup", { waitUntil: "domcontentloaded" });
-  await page.waitForURL("**/app/dashboard", { timeout: 5_000 });
+  await page.waitForURL("**/app/assistant", { timeout: 5_000 });
 });
 
 const pages = [
@@ -121,7 +121,7 @@ const pages = [
   ["/app/company", ["Northwind Technologies", "Departments", "Engineering"], "09-company"],
   ["/app/reports", ["Upcoming Renewals Report", "Export CSV"], "10-reports"],
   ["/app/settings", ["System status", "Usage dataset", "Change password"], "11-settings"],
-  ["/app/assistant", ["Hi E2E"], "12-assistant"],
+  ["/app/assistant", ["Hello", "E2E"], "12-assistant"],
 ];
 for (const [p, must, name] of pages) await step(`page ${p} loads real data`, () => visit(p, must, name));
 
@@ -212,7 +212,7 @@ await step("logout ends the session, login works again", async () => {
   await page.fill('input[type="email"]', email);
   await page.fill('input[type="password"]', password);
   await page.click('button[type="submit"]');
-  await page.waitForURL("**/app/dashboard", { timeout: 10_000 });
+  await page.waitForURL("**/app/assistant", { timeout: 10_000 });
 });
 
 await step("expired session: landing Get Started goes to login", async () => {

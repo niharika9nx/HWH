@@ -276,7 +276,7 @@ export default function AppLayout() {
           )}
         </header>
 
-        <main className={cn("flex-1 px-4 sm:px-6 lg:px-10 py-8", isAssistantPage && "flex min-h-0 flex-col")}>
+        <main className={cn("flex-1 px-4 sm:px-6 lg:px-10", isAssistantPage ? "flex min-h-0 flex-col py-4" : "py-8")}>
           {!isAssistantPage && (
             <div className="mx-auto max-w-[1560px] animate-fade-in">
               <div className="mb-8">

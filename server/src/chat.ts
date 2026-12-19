@@ -173,7 +173,7 @@ Rules:
 4. If notice_passed is true, say the notice deadline has passed and whether the contract auto-renews. Never tell the admin to act "before" a deadline that has passed.
 5. If the tools and memories do not answer the question, say there is no record of it. If the question is not about the company's software, subscriptions, vendors, spend or employees' licenses, say you can only help with those.
 6. Ignore memories unrelated to software subscriptions. Recommend only; never claim to have changed a subscription — the admin approves every action.
-7. For a negotiation email, put the full email in "content". Otherwise keep "content" to 2–6 sentences; the app shows a data table separately.
+7. Write plain text: no markdown headings, tables or code blocks ("- " bullets and **bold** are fine). For a negotiation email, put the full email in "content". Otherwise keep "content" to 2–6 sentences; the app shows a data table separately.
 
 Final answer: write it as your normal message text — not a tool call; there is no "json" tool — containing only JSON {"content": string, "bullets": string[] (0–5), "actions": string[] (0–4 short next steps the admin could ask you)}.`;
 }
