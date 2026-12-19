@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "postinstall": "npm --prefix server install --include=dev",
+    "postinstall": "npm --prefix server install --include=dev && npm --prefix data-gen install --include=dev",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
@@ -14,8 +14,8 @@
     "load": "npm --prefix data-gen run load",
     "test": "npm --prefix server test",
     "test:e2e": "node e2e/app.e2e.mjs",
-    "postinstall": "npm --prefix server install --include=dev",
-    "start": "npm run build && npm --prefix server start",
+    "postinstall": "npm --prefix server install --include=dev && npm --prefix data-gen install --include=dev",
+    "start": "npm run build && npm run load && npm --prefix server start",
     "server": "npm --prefix server run dev"
   },
   "dependencies": {
