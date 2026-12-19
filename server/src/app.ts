@@ -7,7 +7,7 @@ import type { Db } from "./db.js";
 import {
   alerts, companyProfile, employeeDetail, employees, recommendations, summary, toolEvents, toolFacts, AS_OF,
 } from "./engine.js";
-import { chat, retainDecision } from "./chat.js";
+import { chat, retainDecision, type HistoryItem } from "./chat.js";
 import {
   DEMO_EMAIL, DEMO_PASSWORD, clearCookie, createSession, destroySession, hashPassword, rateLimiter, readCookie, sessionCookie,
   sessionUser, validEmail, verifyPassword,
@@ -225,7 +225,15 @@ export function createApp({ db, store, serveStatic = config.production, log = tr
       const b = await readJson(req);
       const message = str(b.message, 2000);
       if (!message) throw new HttpError(400, "message is required");
-      return ok(await chat(d, message));
+      const history: HistoryItem[] = (Array.isArray(b.history) ? b.history : [])
+        .filter((h: any) => h && (h.role === "user" || h.role === "assistant") && typeof h.content === "string")
+        .slice(-8)
+        .map((h: any) => ({
+          role: h.role,
+          content: h.content.slice(0, 2000),
+          tools: Array.isArray(h.tools) ? h.tools.filter((t: unknown) => typeof t === "string").slice(0, 29) : undefined,
+        }));
+      return ok(await chat(d, message, history));
     }
 
     if (method === "POST" && seg[1] === "recommendations" && seg[3] === "decision" && seg.length === 4) {

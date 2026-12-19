@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Send, Paperclip, Sparkles, Bot, User, Brain, Clock, Trash2, Plus, X, FileText, ChevronRight } from "lucide-react";
+import { Send, Sparkles, Bot, User, Brain, Trash2, Plus, ChevronRight, Info } from "lucide-react";
 import { Button, cn } from "../components/ui";
 import { useApp } from "../context/AppContext";
 import type { ChatMessage } from "../data/types";
+import { apiFetch } from "../lib/api";
 
 const suggestedPrompts = [
   "Analyse our company's software subscriptions.",
@@ -17,17 +18,37 @@ function makeId() { return Math.random().toString(36).slice(2, 10); }
 const nowTime = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
 interface Memory { text: string; timestamp?: string }
+interface ChatResponse {
+  content: string;
+  kind: ChatMessage["kind"];
+  meta: ChatMessage["meta"];
+  memories?: Memory[];
+  referenced_tools?: string[];
+  source?: { llm: "groq" | "fallback" | "rules"; memory: string; note?: string };
+}
 
-async function askBackend(message: string): Promise<{ msg: ChatMessage; memories: Memory[] }> {
-  const res = await fetch("/api/chat", {
+const CHAT_TIMEOUT_MS = 60_000;
+
+/** Recent turns (with the tools each answer referenced) so follow-ups like "the second one" work. */
+function historyFor(messages: ChatMessage[]) {
+  return messages
+    .filter((m) => m.id !== "m1" && !m.error)
+    .slice(-8)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 2000), tools: m.tools }));
+}
+
+async function askBackend(message: string, history: ReturnType<typeof historyFor>): Promise<{ msg: ChatMessage; memories: Memory[] }> {
+  const r = await apiFetch<ChatResponse>("/api/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, history }),
+    signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const r = await res.json();
   return {
-    msg: { id: makeId(), role: "assistant", timestamp: nowTime(), kind: r.kind, content: r.content, meta: r.meta },
+    msg: {
+      id: makeId(), role: "assistant", timestamp: nowTime(), kind: r.kind, content: r.content, meta: r.meta,
+      tools: r.referenced_tools ?? [],
+      fallbackNote: r.source?.llm === "fallback" ? r.source.note ?? "Data-only answer" : undefined,
+    },
     memories: r.memories ?? [],
   };
 }
@@ -55,59 +76,38 @@ export default function AssistantPage() {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [showHistory, setShowHistory] = useState(true);
-  const [attachments, setAttachments] = useState<File[]>([]);
   const endRef = useRef<HTMLDivElement | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
 
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isTyping]);
 
   const [recalled, setRecalled] = useState<Memory[]>([]);
   const memoryContext = useMemo(() => recalled.slice(0, 6).map((m) => ({
-    label: m.timestamp ? `Memory · ${m.timestamp.slice(0, 10)}` : "Memory",
+    label: m.timestamp ? `Memory · ${m.timestamp.slice(0, 10)}` : "Memory · undated",
     value: m.text,
   })), [recalled]);
 
   const send = (text?: string) => {
     const content = (text ?? input).trim();
-    if (!content && attachments.length === 0) return;
-    const userMsg: ChatMessage = {
-      id: makeId(),
-      role: "user",
-      timestamp: nowTime(),
-      content: content || (attachments.length ? `Uploaded ${attachments.length} file(s) for analysis.` : ""),
-      meta: attachments.length ? { bullets: attachments.map(f => `Attachment: ${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`) } : undefined,
-    };
+    if (!content || isTyping) return;
+    const history = historyFor(messages);
+    const userMsg: ChatMessage = { id: makeId(), role: "user", timestamp: nowTime(), content };
     setMessages((m) => [...m, userMsg]);
     setInput("");
-    const hadAttachments = attachments.length > 0;
-    setAttachments([]);
     setIsTyping(true);
-
-    const prompt = hadAttachments && !content
-      ? "I uploaded files for analysis. Give an overview of our subscriptions."
-      : content;
-    askBackend(prompt)
+    askBackend(content, history)
       .then(({ msg, memories }) => {
-        if (hadAttachments) {
-          msg = { ...msg, content: "File parsing isn't connected yet, so this answer uses current subscription data only.\n\n" + msg.content };
-        }
         setMessages((m) => [...m, msg]);
         setRecalled(memories);
       })
-      .catch(() => {
+      .catch((err: Error) => {
+        const timedOut = err.name === "TimeoutError" || err.name === "AbortError";
         setMessages((m) => [...m, {
-          id: makeId(), role: "assistant", timestamp: nowTime(), kind: "text",
-          content: "I can't reach the RE-KNEW backend. Start it with: cd server && npm run dev",
+          id: makeId(), role: "assistant", timestamp: nowTime(), kind: "text", error: true,
+          content: timedOut ? "That took too long to answer. Please try again, or ask a narrower question." : err.message,
         }]);
       })
       .finally(() => setIsTyping(false));
-  };
-
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length) setAttachments((prev) => [...prev, ...files].slice(0, 5));
-    e.target.value = "";
   };
 
   const clearConversation = () => {
@@ -237,12 +237,19 @@ export default function AssistantPage() {
                     {m.meta?.actions && (
                       <div className="mt-3 flex flex-wrap gap-2">
                         {m.meta.actions.map((a, i) => (
-                          <span key={i} className="inline-flex items-center rounded-md bg-white border border-slate-200 px-2 py-1 text-[11px] text-slate-600">{a}</span>
+                          <button key={i} type="button" data-testid="action-chip" onClick={() => send(a)} disabled={isTyping} className="inline-flex items-center rounded-md bg-white border border-slate-200 px-2 py-1 text-[11px] text-slate-600 hover:border-[#496B57] hover:text-[#3D5A49] disabled:opacity-50 transition-colors">{a}</button>
                         ))}
                       </div>
                     )}
                   </div>
-                  <p className={cn("mt-1 text-[10px] text-slate-400", m.role === "user" ? "text-right" : "")}>{m.role === "assistant" ? "RE-KNEW AI · " : "You · "}{m.timestamp}</p>
+                  <p className={cn("mt-1 text-[10px] text-slate-400 flex items-center gap-1.5", m.role === "user" ? "justify-end" : "")}>
+                    {m.role === "assistant" ? "RE-KNEW AI · " : "You · "}{m.timestamp}
+                    {m.fallbackNote && (
+                      <span title={m.fallbackNote} className="inline-flex items-center gap-1 rounded-full bg-[#FBE8D8] text-[#8A4A24] px-1.5 py-0.5 font-medium">
+                        <Info size={10} /> Data-only answer
+                      </span>
+                    )}
+                  </p>
                 </div>
                 {m.role === "user" && (
                   <div className="h-8 w-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -281,22 +288,7 @@ export default function AssistantPage() {
 
           {/* Composer */}
           <div className="border-t border-slate-200 p-4">
-            {attachments.length > 0 && (
-              <div className="mb-3 flex flex-wrap gap-2">
-                {attachments.map((f, i) => (
-                  <span key={i} className="inline-flex items-center gap-2 rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700">
-                    <FileText size={13} className="text-slate-500" />
-                    <span className="max-w-[180px] truncate">{f.name}</span>
-                    <button onClick={() => setAttachments(a => a.filter((_, idx) => idx !== i))} className="text-slate-400 hover:text-slate-700"><X size={13} /></button>
-                  </span>
-                ))}
-              </div>
-            )}
             <div className="flex items-end gap-2">
-              <input ref={fileRef} type="file" multiple className="hidden" onChange={handleFile} accept=".pdf,.csv,.xlsx,.docx,.txt,.png,.jpg" />
-              <button onClick={() => fileRef.current?.click()} className="h-10 w-10 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 flex-shrink-0" title="Attach contract, invoice, or document">
-                <Paperclip size={18} />
-              </button>
               <div className="flex-1 relative">
                 <textarea
                   value={input}
@@ -307,7 +299,7 @@ export default function AssistantPage() {
                   className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#496B57]/20 focus:border-[#496B57] resize-none min-h-[40px] max-h-32"
                 />
               </div>
-              <button onClick={() => send()} disabled={isTyping || (!input.trim() && attachments.length === 0)} className="h-10 w-10 flex items-center justify-center rounded-lg bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
+              <button onClick={() => send()} disabled={isTyping || !input.trim()} className="h-10 w-10 flex items-center justify-center rounded-lg bg-[#496B57] text-white hover:bg-[#3D5A49] disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0">
                 <Send size={16} />
               </button>
             </div>

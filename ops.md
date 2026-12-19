@@ -162,6 +162,18 @@ or `data-gen/out/*.db` (both gitignored).
 - `npm start` serves the built frontend from the API server. Rate limits, security headers, same-origin CORS.
 - Tests: `npm test` (14 API tests + engine eval 28/29), `npm run test:e2e` (21 browser steps). All green.
 
+## 8d. Agent fix 2026-12-20
+
+- Tool-calling agent (`server/src/agent/`): deterministic router and pre-fetch, nine data tools, compute_savings for every
+  total, a grounding check with one repair round, then a labelled data-only fallback. Follow-up resolution uses the tools
+  of the previous answer. Off-topic and unknown products are answered by rules.
+- Engine evidence states passed notice deadlines; the negotiation email no longer says "act before" a passed date.
+- gpt-oss quirk: it sometimes "calls" a `json` tool for its final answer. Groq returns 400 `tool_use_failed`, and the answer is recovered from `failed_generation`.
+- Fresh memory bank `northwind-v2`, seeded with `--chunk all`. Chat turns are no longer retained.
+- UI: history sent with each question, clickable suggestion chips, "Data-only answer" badge, attachment UI removed.
+- Tests: `npm test` 29 (API 15 + agent 14) with the engine eval at 28/29, e2e 23/23, and `eval:agent` (live).
+  Last live runs: all categories passed when not rate-limited. The only failures were 8k TPM rate limits on the free tier.
+
 ## 9. Remaining work (phase plan)
 
 - **Phase 1 — Fact Injection.** Hindsight seed script: retain Chunk 1 to bank

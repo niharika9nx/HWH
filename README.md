@@ -27,7 +27,10 @@ npm run dev                  # terminal 2
 npm start
 ```
 
-**Testing account:** `admin@gmail.com` / `admin123` is created on server start (set `DEMO_ACCOUNT=false` to disable it for a real deployment).
+**Testing account:** `admin@gmail.com` / `admin123` is created on server start. These credentials are
+**hardcoded on purpose** (`DEMO_EMAIL`/`DEMO_PASSWORD` in `server/src/auth.ts`) so anyone can log in
+immediately for testing/demo — they are test-only and must never be used in a real deployment
+(set `DEMO_ACCOUNT=false` to disable the account entirely).
 
 Or **sign up**: the first account becomes the workspace admin, and registration then closes (set `ALLOW_SIGNUP=true` to keep it open, for example for e2e runs).
 
@@ -38,9 +41,25 @@ Or **sign up**: the first account becomes the workspace admin, and registration 
 | `npm run lint` | Type-checks frontend and server |
 | `npm test` | API tests (auth, sessions, validation, engine traps, decisions, chat fallback) + engine eval vs. answer key |
 | `npm run test:e2e` | Browser run-through against a running server (`BASE_URL`, default `http://localhost:3001`); uses installed Chrome/Edge |
+| `npm --prefix server run eval:agent` | Live agent eval (needs `GROQ_API_KEY`): multi-hop, conflict, temporal, abstention, noise, numbers, routing, follow-up. `EVAL_ONLY=routing,numbers` runs a subset |
 
 The engine eval scores 28/29. The only miss is Evernote, which the answer key
 hand-codes as "keep" even though cheaper tools with the same profile are "cut".
+
+## Assistant (agent)
+
+- `server/src/chat.ts` runs a Groq tool-calling loop over nine data tools (`server/src/agent/tools.ts`):
+  overview, find_tools, tool details, compute_savings, leavers, employees, departments, overlap groups, memory search.
+- `server/src/agent/router.ts` routes every question deterministically first. Its tool results are pre-fetched
+  into the prompt, so most answers take one model call. It also produces the data-only answer when the model is
+  unavailable or rate-limited. That answer carries a "Data-only answer" badge with the reason.
+- Off-topic questions and products with no record (e.g. "our Tableau contract") get a fixed reply and never reach the model.
+- Every figure in a model answer must appear in a tool result, a memory or the question
+  (`server/src/agent/grounding.ts`). Otherwise the model gets one repair round, and after that the data-only answer is used.
+- Follow-ups ("the second one", "both of them") resolve against the tools of the previous answer. The client sends the last 8 turns.
+- Memory bank: `northwind-v2` (`HINDSIGHT_BANK`). Chat turns are not retained; decisions are.
+- On the Groq free tier, `openai/gpt-oss-120b` allows 8k tokens a minute, so a burst of questions falls back to data-only answers.
+  `npx tsx server/scripts/groq-limits.ts` prints the remaining quota.
 
 ## Production notes
 

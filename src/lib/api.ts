@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export const AS_OF = "2026-12-19";
 
 export const BACKEND_ERROR_HINT =
-  "Can't reach the RE-KNEW server. Check that it is running and try again.";
+  "Can't reach the RE-KNEW server. Start it with `npm run server` (or use `npm start`) and try again.";
 
 /** Fired on any 401 so the app can drop the session and show the login page. */
 export const UNAUTHORIZED_EVENT = "reknew:unauthorized";
@@ -174,6 +174,10 @@ export class ApiError extends Error {
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** A 5xx without our JSON error body means the dev proxy could not reach the API server. */
+const fallbackMessage = (status: number) =>
+  status >= 500 ? BACKEND_ERROR_HINT : `Request failed (HTTP ${status})`;
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -182,7 +186,9 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
-  } catch {
+  } catch (err) {
+    const name = (err as Error)?.name;
+    if (name === "TimeoutError" || name === "AbortError") throw err; // caller decides how to report
     throw new ApiError(BACKEND_ERROR_HINT);
   }
   if (!res.ok) {
@@ -194,7 +200,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     } catch {
       /* non-JSON error body */
     }
-    throw new ApiError(detail ? capitalize(detail) : `Request failed (HTTP ${res.status})`, res.status);
+    throw new ApiError(detail ? capitalize(detail) : fallbackMessage(res.status), res.status);
   }
   return res.json() as Promise<T>;
 }
@@ -242,7 +248,7 @@ export function useApi<T>(path: string | null): UseApiResult<T> {
             /* ignore */
           }
           throw new ApiError(
-            detail ? `${detail} (HTTP ${res.status})` : `Request failed (HTTP ${res.status})`,
+            detail ? capitalize(detail) : fallbackMessage(res.status),
             res.status
           );
         }

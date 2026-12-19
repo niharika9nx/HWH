@@ -88,6 +88,11 @@ export interface ChatMessage {
   content: string;
   timestamp: string;
   kind?: "text" | "analysis";
+  /** Subscription ids the answer referenced, in display order (for follow-ups). */
+  tools?: string[];
+  /** Set when the answer came from the data-only fallback instead of the AI model. */
+  fallbackNote?: string;
+  error?: boolean;
   meta?: {
     table?: { headers: string[]; rows: string[][] };
     cards?: { label: string; value: string; tone?: "good" | "warn" | "bad" | "neutral" }[];

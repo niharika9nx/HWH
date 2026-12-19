@@ -146,6 +146,34 @@ await step("assistant answers from the backend", async () => {
   await shot("14-assistant-answer");
 });
 
+await step("assistant follow-up uses the previous answer's tools", async () => {
+  const box = page.locator("textarea, input[type='text']").last();
+  await box.fill("What about the second one?");
+  const [req, res] = await Promise.all([
+    page.waitForRequest((r) => r.url().endsWith("/api/chat") && r.method() === "POST", { timeout: 10_000 }),
+    page.waitForResponse((r) => r.url().endsWith("/api/chat") && r.status() === 200, { timeout: 45_000 }),
+    box.press("Enter"),
+  ]);
+  const sent = JSON.parse(req.postData() || "{}");
+  assert(Array.isArray(sent.history) && sent.history.length >= 2, "follow-up did not send conversation history");
+  assert(sent.history.some((h) => h.role === "assistant" && h.tools?.length), "history is missing the previous answer's tools");
+  const second = sent.history.filter((h) => h.role === "assistant").at(-1).tools[1];
+  const body = await res.json();
+  assert(body.referenced_tools?.[0] === second, `follow-up answered about ${body.referenced_tools?.[0]}, expected ${second}`);
+});
+
+await step("assistant action chips send a new question", async () => {
+  await page.waitForTimeout(500);
+  const chips = page.locator("[data-testid='action-chip']:not([disabled])");
+  if ((await chips.count()) === 0) return; // data-only answers may carry no suggestions
+  const label = (await chips.last().innerText()).trim();
+  await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith("/api/chat") && r.status() === 200, { timeout: 45_000 }),
+    chips.last().click(),
+  ]);
+  assert((await bodyText()).toLowerCase().includes(label.toLowerCase()), "chip text was not sent as a message");
+});
+
 await step("company contact edit persists", async () => {
   await page.goto(BASE + "/app/company", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /edit contact details/i }).click();

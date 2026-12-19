@@ -51,6 +51,9 @@ export interface ToolFacts {
   days_to_renewal: number;
   notice_period_days: number;
   notice_deadline: string;
+  /** Days until the cancel/notice deadline; negative once it has passed. */
+  days_to_notice: number;
+  notice_passed: boolean;
   auto_renew: boolean;
   overlap_group: string | null;
   monthly: { month: string; active: number; assigned: number }[];
@@ -187,6 +190,8 @@ export function toolFacts(db: Db): ToolFacts[] {
       days_to_renewal: daysBetween(AS_OF, s.renewal_date),
       notice_period_days: s.notice_period_days,
       notice_deadline: addDays(s.renewal_date, -s.notice_period_days),
+      days_to_notice: daysBetween(AS_OF, addDays(s.renewal_date, -s.notice_period_days)),
+      notice_passed: daysBetween(AS_OF, addDays(s.renewal_date, -s.notice_period_days)) < 0,
       auto_renew: Boolean(s.auto_renew),
       overlap_group: groupOf(s.subscription_id),
       monthly: series,
@@ -244,9 +249,20 @@ export function recommend(t: ToolFacts, all: ToolFacts[]): Recommendation {
     category = "renegotiate";
     savings = t.seats_purchased * (t.price_per_seat_month - t.list_price_per_seat_month) * 12;
     confidence = 0.85;
-    ev.push(`Paying $${t.price_per_seat_month}/seat vs list $${t.list_price_per_seat_month}; renewal in ${t.days_to_renewal} days (notice deadline ${t.notice_deadline}).`);
+    ev.push(`Paying $${t.price_per_seat_month}/seat vs list $${t.list_price_per_seat_month}; renewal in ${t.days_to_renewal} days.`);
   } else {
     ev.push("Healthy usage at a fair price — no action needed.");
+  }
+
+  if (category !== "keep" && t.days_to_renewal >= 0) {
+    if (t.notice_passed) {
+      ev.push(`Notice deadline ${t.notice_deadline} has passed (${Math.abs(t.days_to_notice)} days ago)` +
+        (t.auto_renew
+          ? `; the contract auto-renews on ${t.renewal_date}. Contact ${t.vendor} now to negotiate an exception, or plan the change for the following term.`
+          : `; confirm with ${t.vendor} whether changes are still possible before ${t.renewal_date}.`));
+    } else {
+      ev.push(`Act before the notice deadline ${t.notice_deadline} (${t.days_to_notice} days left).`);
+    }
   }
 
   savings = round2(savings);

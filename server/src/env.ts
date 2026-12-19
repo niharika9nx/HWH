@@ -24,7 +24,7 @@ export const config = {
   groqApiKey: process.env.GROQ_API_KEY || "",
   groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
   hindsightApiKey: process.env.HINDSIGHT_API_KEY || "",
-  hindsightBank: process.env.HINDSIGHT_BANK || "northwind",
+  hindsightBank: process.env.HINDSIGHT_BANK || "northwind-v2",
   hindsightBaseUrl: process.env.HINDSIGHT_BASE_URL || "https://api.hindsight.ai",
   dbPath: process.env.DATASET_DB_PATH || path.join(SERVER_ROOT, "..", "data-gen", "out", "reknew.db"),
   appDbPath: process.env.APP_DB_PATH || path.join(SERVER_ROOT, "data", "app.db"),

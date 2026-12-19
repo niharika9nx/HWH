@@ -11,7 +11,8 @@
     "seed:hindsight": "tsx scripts/seed-hindsight.ts",
     "hindsight:check": "tsx scripts/hindsight-check.ts",
     "eval:engine": "tsx scripts/eval-engine.ts",
-    "test": "tsx --test test/*.test.ts && tsx scripts/eval-engine.ts"
+    "test": "tsx --test test/*.test.ts && tsx scripts/eval-engine.ts",
+    "eval:agent": "tsx scripts/eval-agent.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
